@@ -134,6 +134,8 @@ console.log('hello, aincrad');
 
 ## 四、发布到 GitHub Pages（推荐：上传即发布）
 
+> 当前站点仓库为 `Kaguyahi/Kaguyahi.github.io`（用户站点仓库），因此直接发布在根域名 <https://kaguyahi.github.io/>，而不是 `/<仓库名>/` 子路径。
+
 ### 1. 推送到 GitHub
 
 ```bash
@@ -141,7 +143,7 @@ git init
 git add .
 git commit -m "feat: Aincrad markdown blog"
 git branch -M main
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git remote add origin https://github.com/<你的用户名>/<你的用户名>.github.io.git
 git push -u origin main
 ```
 
@@ -157,7 +159,7 @@ git push -u origin main
 1. 安装 `requirements.txt` 里的 Python 依赖；
 2. 运行 `python scripts/build_blog.py`，递归读取 `content/posts/**/*.md`，把 Markdown 转成 HTML 与章节目录；
 3. 把 `index.html`、`css/`、`js/`、`vendor/`、`assets/` 组装进 `_site/`；
-4. 发布到 `https://<你的用户名>.github.io/<仓库名>/`。
+4. 发布到 `https://<你的用户名>.github.io/`（仓库名为 `<你的用户名>.github.io` 时）。
 
 ### 备选：不启用 Actions，直接用分支发布
 
@@ -167,7 +169,7 @@ git push -u origin main
 
 ### 自定义域名（可选）
 
-在 Pages 设置里填写 Custom domain 并按提示配置 DNS 即可；站点内所有路径均为相对路径，部署在 `/<仓库名>/` 子路径或自定义域名下都能正常工作。
+在 Pages 设置里填写 Custom domain 并按提示配置 DNS 即可；站点内所有路径均为相对路径，部署在根域名、`/<仓库名>/` 子路径或自定义域名下都能正常工作。
 
 ---
 
