@@ -135,6 +135,7 @@ export class GameUI {
     const head = document.querySelector('.menu-main-head');
     const isPlaylist = tab === 'playlist';
     grid.style.display = isPlaylist ? 'none' : '';
+    head.style.display = isPlaylist ? 'none' : '';
     panel.classList.toggle('hidden', !isPlaylist);
     if (isPlaylist) {
       const h3 = head.querySelector('h3');
