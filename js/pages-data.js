@@ -89,7 +89,11 @@ export const ABOUT = {
 export const TAG_GROUPS = [
   {
     id: 'tech', name: '技术', en: 'TECH', color: '#6fe3ff', icon: 'sword',
-    tags: ['Three.js', '图形学', '前端', '游戏交互', 'Shader', '工程化', 'CSS', 'Markdown'],
+    tags: ['Three.js', '图形学', '前端', '游戏交互', 'Shader', '工程化', 'CSS', 'Markdown', '漏洞', 'OWASP'],
+  },
+  {
+    id: 'ai', name: '人工智能', en: 'AI', color: '#8ee36b', icon: 'anvil',
+    tags: ['AI', 'LLM'],
   },
   {
     id: 'create', name: '创作', en: 'CREATE', color: '#b9a4ff', icon: 'book',
@@ -114,6 +118,10 @@ export const TAG_DESC = {
   '工程化': '构建、部署与开发流程',
   'CSS': '布局、动效与界面质感',
   'Markdown': '用纯文本写作，让内容回归表达',
+  'AI': '人工智能、机器学习与智能应用',
+  'LLM': '大语言模型、提示词与智能体实践',
+  '漏洞': '安全缺陷、攻防与漏洞分析',
+  'OWASP': 'Web 应用安全标准与风险清单',
   '建站': '从零搭建并维护个人主页',
   '随笔': '写给自己的记录与整理',
   '设计': '视觉风格、色彩与审美',
