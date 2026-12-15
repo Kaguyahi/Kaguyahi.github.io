@@ -432,14 +432,14 @@ const LOAD_STEPS = [
 ];
 function updateLoading(dt) {
   state.loadT += dt;
-  const dur = 2.2;
+  const dur = 0.8;
   const k = clamp(state.loadT / dur, 0, 1);
   const eased = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   const pct = Math.round(eased * 100);
   let step = LOAD_STEPS[0];
   for (const s of LOAD_STEPS) if (pct >= s[0]) step = s;
   ui.setStartProgress(pct, step[1], step[2]);
-  if (state.loadT >= dur + 0.25) finishStart();
+  if (state.loadT >= dur) finishStart();
 }
 
 // ============================================================
@@ -485,7 +485,7 @@ function updateTeleport(dt) {
   const tp = state.teleport;
   if (!tp) return;
   tp.t += dt;
-  const k = clamp(tp.t / 1.75, 0, 1);
+  const k = clamp(tp.t / 0.8, 0, 1);
   const eased = 1 - Math.pow(1 - k, 2.2);
   if (!tp.done) {
     let st = TP_STATUS[0][1];
