@@ -1,0 +1,183 @@
+// ============================================================
+//  页面与站点静态数据
+//  · 文章数据由 scripts/build_blog.py 从 content/posts/*.md 自动生成
+//  · 分类、标签分组、关于、友链等内容可直接在这里修改
+// ============================================================
+import { ARTICLES } from './generated/articles.js';
+
+export { ARTICLES };
+
+export const PAGE_META = {
+  articles: {
+    title: '文章', en: 'ARTICLES', color: '#b9a4ff', icon: 'book',
+    kicker: 'SCRIPTORIUM // 卷轴图书馆', sub: '记录每一次思考与创造',
+  },
+  archive: {
+    title: '归档', en: 'ARCHIVE', color: '#ffd27a', icon: 'clock',
+    kicker: 'CHRONO TOWER // 时钟塔', sub: '时间刻度上的每一道足迹',
+  },
+  about: {
+    title: '关于', en: 'ABOUT', color: '#ff9fb8', icon: 'home',
+    kicker: "WANDERER'S HOME // 旅人之家", sub: '认识这位黑衣剑士',
+  },
+  tags: {
+    title: '标签', en: 'TAGS', color: '#ff9e5e', icon: 'tag',
+    kicker: 'TAG ARCHIVE // 锻造工坊', sub: '按主题标签索引的全部内容',
+  },
+  links: {
+    title: '友链', en: 'FRIENDS', color: '#56f0e0', icon: 'portal',
+    kicker: 'TELEPORT GATE // 传送门', sub: '通往其他世界的羁绊与航路',
+  },
+};
+
+export const ARTICLE_CATEGORIES = [
+  { name: '技术笔记', en: 'TECH NOTES', color: '#6fe3ff', icon: 'sword' },
+  { name: '生活随笔', en: 'DAILY NOTES', color: '#ffb45a', icon: 'home' },
+  { name: '游戏手记', en: 'GAME JOURNAL', color: '#b9a4ff', icon: 'portal' },
+  { name: '读书观影', en: 'READING', color: '#ff9fb8', icon: 'book' },
+  { name: '设计美学', en: 'DESIGN', color: '#56f0e0', icon: 'diamond' },
+];
+
+// ---------------- 关于 ----------------
+export const ABOUT = {
+  name: '黑衣剑士',
+  en: 'KIRITO',
+  role: '前端开发 / 图形学爱好者 / 永远的旅人',
+  status: '在线 · 起始之镇',
+  level: 96,
+  guild: '独行玩家 · 月夜黑猫团（旧）',
+  emblem: 'sword',
+  bio: [
+    '你好，欢迎来到我的浮游城。我是这座起始之镇的常驻居民，也是一名喜欢把想法做成可以点击、可以走进去的东西的开发者。',
+    '白天写代码，晚上折腾 3D、像素与界面动效。比起追逐热搜，更愿意花时间打磨一篇文章、一座建筑，或者一扇真正好用的传送门。',
+    '这里收藏我的文章、标签与旅途。愿每一扇推开的门后，都有值得停留的风景。',
+  ],
+  facts: [
+    { k: '所在地', v: '艾恩葛朗特 · 第 1 层' },
+    { k: '职业', v: '前端工程师' },
+    { k: '常用武器', v: 'TypeScript / Three.js' },
+    { k: '隐藏技能', v: '凌晨煮咖喱' },
+  ],
+  skills: [
+    { name: 'JavaScript / TypeScript', level: 92, note: '日常主力，喜欢干净的数据流与克制的抽象' },
+    { name: 'Three.js / WebGL', level: 84, note: '程序化建模、着色器与场景氛围，正在精进' },
+    { name: 'CSS / 界面动效', level: 88, note: '半透明材质、斜切 HUD 与恰到好处的微动效' },
+    { name: 'Node.js / 工程化', level: 76, note: '脚手架、构建与自动部署，够用且可靠' },
+    { name: 'UI 设计 / 像素画', level: 65, note: '业余爱好，给每个小项目画一套自己的图标' },
+  ],
+  timeline: [
+    { year: '2026', title: '重建个人主页「艾恩葛朗特」', desc: '用 Three.js 搭建 2.5D 浮空城，把博客的每个模块藏进六座建筑里。' },
+    { year: '2025', title: '开始系统记录与写作', desc: '把散落各处的笔记搬回自己的站点，定下每月至少一篇的小目标。' },
+    { year: '2023', title: '推开了图形学的大门', desc: '第一次用 Shader 画出会流动的颜色，从此迷上在浏览器里造世界。' },
+    { year: '2021', title: '写下第一行代码', desc: '从一个小小的页面开始，慢慢把好奇变成了职业。' },
+  ],
+  contacts: [
+    { label: 'GitHub', value: 'github.com/your-name', icon: 'sword', url: '#' },
+    { label: 'Email', value: 'hello@example.com', icon: 'book', url: '#' },
+    { label: 'RSS', value: '/feed.xml（待配置）', icon: 'portal', url: '#' },
+  ],
+  siteInfo: [
+    { k: '站点名称', v: '刀剑神域 · 艾恩葛朗特' },
+    { k: '当前楼层', v: 'Floor 01 · 起始之镇' },
+    { k: '技术栈', v: 'Three.js + 原生 JS，无构建' },
+    { k: '建站时间', v: '2026 年冬 · 持续维护中' },
+  ],
+};
+
+// ---------------- 标签 ----------------
+export const TAG_GROUPS = [
+  {
+    id: 'tech', name: '技术', en: 'TECH', color: '#6fe3ff', icon: 'sword',
+    tags: ['Three.js', '图形学', '前端', '游戏交互', 'Shader', '工程化', 'CSS', 'Markdown'],
+  },
+  {
+    id: 'create', name: '创作', en: 'CREATE', color: '#b9a4ff', icon: 'book',
+    tags: ['建站', '随笔', '设计', '传送门', '指南'],
+  },
+  {
+    id: 'life', name: '生活', en: 'LIFE', color: '#ffb45a', icon: 'home',
+    tags: ['生活', '美食', '读书', '科幻'],
+  },
+  {
+    id: 'acg', name: '二次元', en: 'ACG', color: '#ff7fa8', icon: 'portal',
+    tags: ['刀剑神域', '游戏'],
+  },
+];
+
+export const TAG_DESC = {
+  'Three.js': '浏览器里的三维世界与场景搭建',
+  '图形学': '光照、材质、渲染与数学基础',
+  '前端': '交互、界面与工程实践',
+  '游戏交互': '操控、镜头、反馈与可玩性',
+  'Shader': '片元着色器与 GLSL 小实验',
+  '工程化': '构建、部署与开发流程',
+  'CSS': '布局、动效与界面质感',
+  'Markdown': '用纯文本写作，让内容回归表达',
+  '建站': '从零搭建并维护个人主页',
+  '随笔': '写给自己的记录与整理',
+  '设计': '视觉风格、色彩与审美',
+  '传送门': '场景切换与空间叙事',
+  '指南': '从零开始的实践与使用说明',
+  '生活': '日常里值得记住的小事',
+  '美食': '厨房里的实验记录',
+  '读书': '阅读笔记与摘录',
+  '科幻': '赛博朋克与未来想象',
+  '刀剑神域': '艾恩葛朗特相关的一切',
+  '游戏': '游戏体验与旅途手记',
+};
+
+// ---------------- 友链 ----------------
+export const FRIEND_GROUPS = [
+  { id: 'blog', name: '技术博客', en: 'TECH BLOG', color: '#6fe3ff', icon: 'sword' },
+  { id: 'design', name: '设计灵感', en: 'DESIGN', color: '#ff9fb8', icon: 'diamond' },
+  { id: 'hub', name: '社区与工具', en: 'COMMUNITY', color: '#56f0e0', icon: 'portal' },
+];
+
+export const FRIENDS = [
+  { name: '浮空城手记', en: 'AINCRAD NOTES', group: 'blog', glyph: 'castle', color: '#6fe3ff', status: 'online', url: '#', desc: '独立开发者记录 Three.js、图形学与建站长文的地方，更新稳定，干货很多。' },
+  { name: '深夜书房', en: 'MIDNIGHT LIBRARY', group: 'blog', glyph: 'book', color: '#b9a4ff', status: 'online', url: '#', desc: '书评、影评与科幻随笔，适合在夜里关掉弹幕后慢慢读。' },
+  { name: '时钟塔日志', en: 'CHRONO LOG', group: 'blog', glyph: 'clock', color: '#ffd27a', status: 'away', url: '#', desc: '关于时间管理、效率工具与独立生活的安静角落。' },
+  { name: '像素锻造铺', en: 'PIXEL FORGE', group: 'design', glyph: 'anvil', color: '#ff9e5e', status: 'online', url: '#', desc: '低多边形建模、像素画与游戏美术的试验场，常有一些怪点子。' },
+  { name: '旅人驿站', en: 'WANDERER INN', group: 'design', glyph: 'home', color: '#ff9fb8', status: 'online', url: '#', desc: '旅行摄影与城市散步记录，收集世界各地的黄昏。' },
+  { name: '前端剑术馆', en: 'FRONTEND DOJO', group: 'hub', glyph: 'sword', color: '#7fb8ff', status: 'online', url: '#', desc: 'CSS 动效、界面设计与交互细节的练习场，每周一道小题目。' },
+  { name: '传送门社区', en: 'PORTAL HUB', group: 'hub', glyph: 'portal', color: '#56f0e0', status: 'online', url: '#', desc: '面向独立博主与技术爱好者的交流社区，也有不少好用的开源工具。' },
+  { name: '标签收藏家', en: 'TAG COLLECTOR', group: 'hub', glyph: 'tag', color: '#ffb45a', status: 'away', url: '#', desc: '整理知识体系与个人知识管理的实验笔记，结构清晰。' },
+];
+
+export const FRIEND_APPLY = {
+  title: '申请友链',
+  desc: '如果你也在认真记录与创造，欢迎成为这座浮游城的航路之一。请先在你的站点添加本站链接，再通过以下方式联系我。',
+  rules: [
+    '站点可正常访问，内容以原创为主',
+    '已在自己的友链页面添加本站',
+    '提供站点名称、一句简介与头像/图标地址',
+    '接受二次元、技术、设计、生活等任何真诚的内容',
+  ],
+  contact: 'hello@example.com（示例，请在 pages-data.js 中修改）',
+};
+
+// ---------------- 派生工具 ----------------
+export function getCategoryMeta(name) {
+  return ARTICLE_CATEGORIES.find((c) => c.name === name) || { name, en: '', color: '#6fe3ff', icon: 'diamond' };
+}
+
+export function getTagMeta(tag) {
+  for (const g of TAG_GROUPS) {
+    if (g.tags.includes(tag)) return { group: g.id, groupName: g.name, color: g.color, desc: TAG_DESC[tag] || '一个还没有写简介的标签' };
+  }
+  return { group: 'other', groupName: '其他', color: '#9fb8cf', desc: TAG_DESC[tag] || '一个还没有写简介的标签' };
+}
+
+export function getAllTags() {
+  const counts = {};
+  for (const a of ARTICLES) for (const t of a.tags) counts[t] = (counts[t] || 0) + 1;
+  return Object.keys(counts).map((name) => {
+    const meta = getTagMeta(name);
+    return { name, count: counts[name], articles: ARTICLES.filter((a) => a.tags.includes(name)), ...meta };
+  }).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh'));
+}
+
+export function formatDateCN(dateStr) {
+  const [y, m, d] = dateStr.split('-');
+  return `${y}.${m}.${d}`;
+}

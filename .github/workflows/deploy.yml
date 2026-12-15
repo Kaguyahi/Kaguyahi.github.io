@@ -1,0 +1,63 @@
+name: Build & Deploy Blog
+
+# 每次 push 到 main 自动执行：
+#   1. 安装 Python 依赖
+#   2. 把 content/posts/*.md 构建成 js/generated/articles.js
+#   3. 组装纯静态站点目录 _site
+#   4. 发布到 GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build Markdown articles
+        run: python scripts/build_blog.py
+
+      - name: Assemble static site
+        run: |
+          mkdir -p _site
+          cp -r index.html css js vendor assets _site/
+          cp .nojekyll _site/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

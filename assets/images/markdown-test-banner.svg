@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1630"/>
+      <stop offset="0.45" stop-color="#274b82"/>
+      <stop offset="0.72" stop-color="#d9806a"/>
+      <stop offset="1" stop-color="#ffc78a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.72" cy="0.72" r="0.32">
+      <stop offset="0" stop-color="#fff3d0" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#ffc178" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ff9a62" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tier" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f74b0"/>
+      <stop offset="1" stop-color="#26325c"/>
+    </linearGradient>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d4c7d"/>
+      <stop offset="1" stop-color="#131a33"/>
+    </linearGradient>
+    <linearGradient id="island" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fc78a"/>
+      <stop offset="0.35" stop-color="#4f9a6c"/>
+      <stop offset="1" stop-color="#2a3555"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9ff2ff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#9ff2ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#e9fcff" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="460" fill="url(#sky)"/>
+  <rect width="1200" height="460" fill="url(#sun)"/>
+
+  <!-- stars -->
+  <g fill="#dff4ff" opacity="0.8">
+    <circle cx="120" cy="60" r="1.6"/><circle cx="260" cy="98" r="1.2"/><circle cx="360" cy="42" r="1.4"/>
+    <circle cx="520" cy="80" r="1.1"/><circle cx="700" cy="46" r="1.3"/><circle cx="880" cy="90" r="1.2"/>
+    <circle cx="1020" cy="52" r="1.5"/><circle cx="1120" cy="120" r="1.1"/><circle cx="190" cy="150" r="1"/>
+    <circle cx="640" cy="128" r="0.9"/><circle cx="960" cy="160" r="1"/>
+  </g>
+
+  <!-- clouds -->
+  <g fill="#ffe2cf" opacity="0.28" filter="url(#soft)">
+    <ellipse cx="210" cy="300" rx="180" ry="30"/>
+    <ellipse cx="980" cy="318" rx="220" ry="34"/>
+    <ellipse cx="620" cy="338" rx="260" ry="26"/>
+  </g>
+
+  <!-- distant floating castle (Aincrad silhouette) -->
+  <g transform="translate(860 70)">
+    <g opacity="0.92">
+      <polygon points="-112,220 -150,255 150,255 112,220" fill="url(#rock)"/>
+      <polygon points="-112,220 112,220 122,196 -122,196" fill="url(#tier)"/>
+      <polygon points="-122,196 122,196 138,190 -138,190" fill="#6d86ad"/>
+      <polygon points="-96,190 -128,216 128,216 96,190" fill="url(#rock)"/>
+      <polygon points="-96,190 96,190 104,170 -104,170" fill="url(#tier)"/>
+      <polygon points="-104,170 104,170 118,164 -118,164" fill="#7d97c0"/>
+      <polygon points="-78,164 -104,186 104,186 78,164" fill="url(#rock)"/>
+      <polygon points="-78,164 78,164 86,146 -86,146" fill="url(#tier)"/>
+      <polygon points="-86,146 86,146 98,140 -98,140" fill="#8aa5cf"/>
+      <polygon points="-60,140 -82,158 82,158 60,140" fill="url(#rock)"/>
+      <polygon points="-60,140 60,140 66,124 -66,124" fill="url(#tier)"/>
+      <rect x="-66" y="116" width="132" height="8" rx="3" fill="#a2bde3"/>
+      <!-- keep -->
+      <rect x="-40" y="80" width="80" height="38" fill="#7189bc"/>
+      <rect x="-52" y="70" width="16" height="48" fill="#6379ac"/>
+      <polygon points="-58,70 -44,42 -30,70" fill="#3d4f86"/>
+      <rect x="36" y="70" width="16" height="48" fill="#6379ac"/>
+      <polygon points="30,70 44,42 58,70" fill="#3d4f86"/>
+      <polygon points="-22,80 22,80 14,44 -14,44" fill="#657cb2"/>
+      <polygon points="-16,46 16,46 0,4" fill="#3d4f86"/>
+      <rect x="-2.5" y="-8" width="5" height="16" fill="#e8c47a"/>
+      <!-- windows -->
+      <g fill="#ffd489">
+        <rect x="-32" y="90" width="6" height="9"/><rect x="-20" y="90" width="6" height="9"/>
+        <rect x="12" y="90" width="6" height="9"/><rect x="24" y="90" width="6" height="9"/>
+        <rect x="-30" y="132" width="5" height="7"/><rect x="-12" y="132" width="5" height="7"/>
+        <rect x="8" y="132" width="5" height="7"/><rect x="24" y="132" width="5" height="7"/>
+        <rect x="-40" y="176" width="5" height="7"/><rect x="-14" y="176" width="5" height="7"/>
+        <rect x="12" y="176" width="5" height="7"/><rect x="36" y="176" width="5" height="7"/>
+        <rect x="-58" y="206" width="5" height="7"/><rect x="-18" y="206" width="5" height="7"/>
+        <rect x="20" y="206" width="5" height="7"/><rect x="56" y="206" width="5" height="7"/>
+      </g>
+      <!-- waterfall -->
+      <rect x="48" y="192" width="7" height="64" fill="url(#beam)" opacity="0.8"/>
+    </g>
+  </g>
+
+  <!-- main floating island -->
+  <g transform="translate(300 0)">
+    <polygon points="40,290 470,290 420,352 360,388 300,430 230,388 150,360 70,330" fill="url(#rock)"/>
+    <polygon points="40,290 470,290 458,270 54,270" fill="url(#island)"/>
+    <polygon points="54,270 458,270 430,256 82,256" fill="#8fd096"/>
+    <!-- crystal -->
+    <polygon points="248,268 258,232 268,268 258,282" fill="#8ff3ff"/>
+    <polygon points="248,268 258,232 252,268" fill="#d9fcff"/>
+    <ellipse cx="258" cy="286" rx="64" ry="9" fill="#7fe9ff" opacity="0.35" filter="url(#soft)"/>
+    <!-- trees -->
+    <g fill="#2f6b52">
+      <polygon points="120,268 134,222 148,268"/><polygon points="154,268 166,232 178,268"/>
+      <polygon points="352,268 368,214 384,268"/><polygon points="390,268 404,230 418,268"/>
+    </g>
+    <g fill="#3f8662">
+      <polygon points="168,268 178,238 188,268"/><polygon points="398,268 408,240 418,268"/>
+    </g>
+    <!-- tower -->
+    <rect x="270" y="214" width="26" height="44" fill="#d8cfbf"/>
+    <polygon points="266,214 283,186 300,214" fill="#3c5b8f"/>
+    <rect x="279" y="228" width="7" height="11" fill="#ffd489"/>
+    <!-- golden path -->
+    <path d="M100 290 C 180 274, 330 274, 420 290" stroke="#f0d49a" stroke-width="7" fill="none" opacity="0.65" stroke-linecap="round"/>
+  </g>
+
+  <!-- light beams & leaves -->
+  <g opacity="0.65">
+    <circle cx="420" cy="228" r="3" fill="#9ff2ff"/>
+    <circle cx="560" cy="196" r="2" fill="#ffe3a8"/>
+    <circle cx="660" cy="250" r="2.4" fill="#9ff2ff"/>
+    <circle cx="760" cy="180" r="1.8" fill="#ffb3cb"/>
+    <circle cx="330" cy="170" r="2" fill="#ffe3a8"/>
+  </g>
+
+  <!-- text -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#f6fcff">
+    <text x="64" y="150" font-size="20" letter-spacing="7" fill="#ffe3a8" font-family="Arial, sans-serif" font-weight="700">MARKDOWN // PUBLISHING GUIDE</text>
+    <text x="60" y="206" font-size="42" font-weight="700" letter-spacing="4">从 Markdown 到艾恩葛朗特</text>
+    <text x="64" y="244" font-size="17" font-family="'Microsoft YaHei', Arial, sans-serif" fill="#d9ecff" letter-spacing="1.5">写一篇 .md 文章，推送到 GitHub，剩下的交给自动构建</text>
+  </g>
+  <g transform="translate(64 400)" font-family="Arial, sans-serif">
+    <rect width="164" height="30" fill="rgba(8,20,38,0.6)" stroke="rgba(160,230,255,0.5)"/>
+    <text x="82" y="20" text-anchor="middle" fill="#9ff2ff" font-size="12" letter-spacing="3" font-weight="700">FLOOR 01 · TEST POST</text>
+  </g>
+</svg>
