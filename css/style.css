@@ -648,7 +648,7 @@ body.is-touch .start-touch { display: block; margin-top: 22px; font-size: 12px; 
 .playlist-panel { display: flex; flex-direction: column; width: 100%; }
 .playlist-panel.hidden { display: none; }
 .playlist-body { display: flex; justify-content: center; width: 100%; padding: 8px 0; }
-.playlist-body iframe { width: 100%; max-width: 360px; border: 0; background: transparent; }
+.playlist-body iframe { width: 100%; max-width: 800px; border: 0; background: transparent; opacity: 0.7; }
 .menu-card {
   position: relative; display: flex; align-items: center; gap: 13px;
   padding: 13px 14px 13px 15px; text-align: left; pointer-events: auto; cursor: none;
