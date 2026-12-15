@@ -36,6 +36,7 @@ export const ARTICLE_CATEGORIES = [
   { name: '游戏手记', en: 'GAME JOURNAL', color: '#b9a4ff', icon: 'portal' },
   { name: '读书观影', en: 'READING', color: '#ff9fb8', icon: 'book' },
   { name: '设计美学', en: 'DESIGN', color: '#56f0e0', icon: 'diamond' },
+  { name: '人工智能', en: 'AI NOTES', color: '#8ee36b', icon: 'anvil' },
 ];
 
 // ---------------- 关于 ----------------
