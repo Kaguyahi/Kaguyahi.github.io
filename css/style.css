@@ -268,6 +268,14 @@ body.is-playing { cursor: none; }
   background: rgba(7, 18, 34, 0.72); border: 1px solid rgba(130, 195, 230, 0.2);
 }
 .buff i { width: 5px; height: 5px; background: var(--cyan); transform: rotate(45deg); box-shadow: 0 0 6px var(--cyan); }
+.buff-link {
+  text-decoration: none; cursor: pointer; pointer-events: auto;
+  transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.buff-link:hover {
+  color: #fff; background: rgba(12, 30, 52, 0.9);
+  border-color: rgba(111, 227, 255, 0.7); box-shadow: 0 0 10px rgba(111, 227, 255, 0.35);
+}
 
 /* ---- top-center area & compass ---- */
 .hud-area { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); text-align: center; animation: hudInTop 0.8s 0.2s both; }
@@ -637,6 +645,14 @@ body.is-touch .start-touch { display: block; margin-top: 22px; font-size: 12px; 
 .menu-main-head h3 small { font-family: var(--font-hud); font-weight: 600; font-size: 11px; letter-spacing: 2.2px; color: var(--cyan); margin-left: 8px; opacity: 0.85; }
 .menu-main-head > span { font-size: 12px; letter-spacing: 1px; color: rgba(200, 224, 244, 0.55); }
 .menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.playlist-panel { display: flex; flex-direction: column; gap: 12px; }
+.playlist-panel.hidden { display: none; }
+.playlist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.playlist-head h3 { margin: 0; font-size: 17px; letter-spacing: 2.5px; color: #f2fbff; font-weight: 700; }
+.playlist-head h3 small { font-family: var(--font-hud); font-weight: 600; font-size: 11px; letter-spacing: 2.2px; color: var(--cyan); margin-left: 8px; opacity: 0.85; }
+.playlist-head > span { font-size: 12px; letter-spacing: 1px; color: rgba(200, 224, 244, 0.55); }
+.playlist-body { display: flex; justify-content: center; padding: 8px 0; }
+.playlist-body iframe { border: 0; background: transparent; }
 .menu-card {
   position: relative; display: flex; align-items: center; gap: 13px;
   padding: 13px 14px 13px 15px; text-align: left; pointer-events: auto; cursor: none;

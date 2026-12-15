@@ -62,8 +62,8 @@
           </div>
         </div>
         <div class="status-buffs">
-          <span class="buff" title="疾风加护"><i></i>疾风加护</span>
-          <span class="buff" title="传送水晶"><i></i>传送水晶 ×3</span>
+          <a class="buff buff-link" href="https://x.com" target="_blank" rel="noopener noreferrer" title="打开 Twitter"><i></i>推特</a>
+          <a class="buff buff-link" href="https://github.com/Kaguyahi" target="_blank" rel="noopener noreferrer" title="打开 GitHub"><i></i>GitHub</a>
         </div>
       </section>
 
@@ -244,11 +244,11 @@
               </div>
             </div>
             <ul class="side-tabs">
-              <li class="active"><span>01</span>快速传送<small>FAST TRAVEL</small></li>
-              <li><span>02</span>物品栏<small>ITEMS</small></li>
-              <li><span>03</span>装备<small>EQUIPMENT</small></li>
-              <li><span>04</span>技能<small>SKILLS</small></li>
-              <li><span>05</span>系统设置<small>SETTINGS</small></li>
+              <li class="active" data-tab="travel"><span>01</span>快速传送<small>FAST TRAVEL</small></li>
+              <li data-tab="items"><span>02</span>物品栏<small>ITEMS</small></li>
+              <li data-tab="equip"><span>03</span>装备<small>EQUIPMENT</small></li>
+              <li data-tab="playlist"><span>04</span>歌单<small>PLAYLIST</small></li>
+              <li data-tab="settings"><span>05</span>系统设置<small>SETTINGS</small></li>
             </ul>
             <div class="side-tip">
               <small>TIP</small>
@@ -262,6 +262,15 @@
               <span id="menuLinkState">0 / 6 传送门已链接</span>
             </div>
             <div class="menu-grid" id="menuGrid"></div>
+            <div class="playlist-panel hidden" id="playlistPanel">
+              <div class="playlist-head">
+                <h3>歌单 <small>NOW PLAYING</small></h3>
+                <span>网易云音乐 · 外链播放器</span>
+              </div>
+              <div class="playlist-body">
+                <iframe title="网易云音乐播放器" frameBorder="no" width="280" height="430" src="//music.163.com/outchain/player?type=0&id=18575013502&auto=1&height=430"></iframe>
+              </div>
+            </div>
           </main>
         </div>
         <footer class="menu-foot">

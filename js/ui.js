@@ -127,6 +127,25 @@ export class GameUI {
   }
 
   // ---------------- menu ----------------
+  _switchMenuTab(tab) {
+    const tabs = document.querySelectorAll('.side-tabs li');
+    tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
+    const grid = document.getElementById('menuGrid');
+    const panel = document.getElementById('playlistPanel');
+    const head = document.querySelector('.menu-main-head');
+    const isPlaylist = tab === 'playlist';
+    grid.style.display = isPlaylist ? 'none' : '';
+    panel.classList.toggle('hidden', !isPlaylist);
+    if (isPlaylist) {
+      const h3 = head.querySelector('h3');
+      h3.innerHTML = '歌单 <small>NOW PLAYING</small>';
+      head.querySelector('span').textContent = '网易云音乐 · 外链播放器';
+    } else {
+      const h3 = head.querySelector('h3');
+      h3.innerHTML = '快速传送 <small>SELECT DESTINATION</small>';
+      head.querySelector('span').textContent = `${MENU_ORDER.filter((id) => LINKS[id]).length} / ${MENU_ORDER.length} 传送门已链接`;
+    }
+  }
   _buildMenu() {
     const grid = document.getElementById('menuGrid');
     const linkedCount = MENU_ORDER.filter((id) => LINKS[id]).length;
@@ -153,6 +172,14 @@ export class GameUI {
       btn.addEventListener('click', () => { this.cb.onMenuSelect && this.cb.onMenuSelect(id); });
       grid.appendChild(btn);
     }
+    // 绑定左侧菜单标签页切换
+    document.querySelectorAll('.side-tabs li').forEach((li) => {
+      li.addEventListener('click', () => {
+        const tab = li.dataset.tab;
+        if (!tab) return;
+        this._switchMenuTab(tab);
+      });
+    });
   }
   openMenu() {
     if (this.teleportOpen) return;
