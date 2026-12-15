@@ -130,6 +130,46 @@ console.log('hello, aincrad');
 
 仓库已自带 `assets/images/markdown-test-banner.svg` 作为示例。
 
+### 增加 / 删除文章分类
+
+分类由 `content/posts/` 下的**文件夹名**决定，但前端侧边栏和构建脚本各自维护了一份分类清单，因此增删分类时需要同步修改三处：
+
+**新增分类**（以「摄影」为例）：
+
+1. 新建文件夹并放入文章：`content/posts/摄影/*.md`
+2. 在 `scripts/build_blog.py` 的 `CATEGORIES` 列表中加入 `"摄影"`（不加会被视为未知分类，文章回退归入「技术笔记」）
+3. 在 `js/pages-data.js` 的 `ARTICLE_CATEGORIES` 中新增一项，决定侧边栏名称、英文名、颜色和图标：
+
+   ```js
+   { name: '摄影', en: 'PHOTOGRAPHY', color: '#ffd27a', icon: 'diamond' },
+   ```
+
+**删除分类**：
+
+1. 删除或移走 `content/posts/<分类名>/` 文件夹
+2. 从 `scripts/build_blog.py` 的 `CATEGORIES` 中移除
+3. 从 `js/pages-data.js` 的 `ARTICLE_CATEGORIES` 中移除（否则侧边栏会留下一个数量为 0 的空分类）
+
+> 只调整某个分类的展示（英文名、颜色、图标）时，只需修改 `js/pages-data.js`，不必改动文件夹。
+
+### 增加 / 删除文章标签
+
+标签不需要建文件夹，直接写在文章 Front Matter 的 `tags` 字段里即可；标签的计数和列表由前端自动统计，无需手动维护数量。
+
+**新增标签**（以「摄影」为例）：
+
+1. 在文章 Front Matter 中写入：`tags: [摄影, 构图]`
+2. 在 `js/pages-data.js` 中登记：
+   - 在 `TAG_GROUPS` 的某个分组 `tags` 数组中加入标签名（决定分组与颜色）；若所有分组都未收录，该标签会落入「其他」分组并使用灰色
+   - 在 `TAG_DESC` 中补充简介，例如 `'摄影': '光影、构图与快门练习'`
+   - 如需全新分组，在 `TAG_GROUPS` 中新增一个包含 `id / name / en / color / icon / tags` 的对象
+3. （可选）在 `scripts/build_blog.py` 的 `KNOWN_TAGS` 中登记，可消除构建时「标签未登记」的 warning；不登记也能正常构建
+
+**删除标签**：
+
+- 不再使用时，去掉文章中的标签并重新构建即可，标签会自动从统计中消失
+- 需要彻底清理时，同时删除 `js/pages-data.js` 的 `TAG_GROUPS` 中对应标签和 `TAG_DESC` 中的条目
+
 ---
 
 ## 四、发布到 GitHub Pages（推荐：上传即发布）
