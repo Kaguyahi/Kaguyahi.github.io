@@ -9,9 +9,7 @@ Markdown 博客构建脚本
 文章目录约定（分类由所在文件夹决定）：
     content/posts/技术笔记/*.md
     content/posts/生活随笔/*.md
-    content/posts/游戏手记/*.md
     content/posts/读书观影/*.md
-    content/posts/设计美学/*.md
     content/posts/人工智能/*.md
 
 用法：
@@ -41,20 +39,18 @@ except ImportError:  # pragma: no cover
     print("[build] 缺少依赖 markdown，请先执行：pip install -r requirements.txt", file=sys.stderr)
     sys.exit(1)
 
-CATEGORIES = ["技术笔记", "生活随笔", "游戏手记", "读书观影", "设计美学", "人工智能"]
+CATEGORIES = ["技术笔记", "生活随笔", "读书观影", "人工智能"]
 DEFAULT_ICONS = {
     "技术笔记": "sword",
     "生活随笔": "home",
-    "游戏手记": "portal",
     "读书观影": "book",
-    "设计美学": "diamond",
     "人工智能": "anvil",
 }
 KNOWN_TAGS = {
-    "Three.js", "图形学", "前端", "游戏交互", "Shader", "工程化", "CSS", "Markdown",
+    "Three.js", "前端", "游戏交互", "Shader", "工程化", "CSS", "Markdown",
     "漏洞", "OWASP", "AI", "LLM",
-    "建站", "随笔", "设计", "传送门", "指南",
-    "生活", "美食", "读书", "科幻", "刀剑神域", "游戏",
+    "建站", "随笔", "传送门", "指南",
+    "生活", "美食", "读书", "科幻",
 }
 
 FRONT_MATTER_RE = re.compile(r"\A---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n|\Z)", re.S)

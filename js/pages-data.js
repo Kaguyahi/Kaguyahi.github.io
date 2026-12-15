@@ -33,9 +33,7 @@ export const PAGE_META = {
 export const ARTICLE_CATEGORIES = [
   { name: '技术笔记', en: 'TECH NOTES', color: '#6fe3ff', icon: 'sword' },
   { name: '生活随笔', en: 'DAILY NOTES', color: '#ffb45a', icon: 'home' },
-  { name: '游戏手记', en: 'GAME JOURNAL', color: '#b9a4ff', icon: 'portal' },
   { name: '读书观影', en: 'READING', color: '#ff9fb8', icon: 'book' },
-  { name: '设计美学', en: 'DESIGN', color: '#56f0e0', icon: 'diamond' },
   { name: '人工智能', en: 'AI NOTES', color: '#8ee36b', icon: 'anvil' },
 ];
 
@@ -89,7 +87,7 @@ export const ABOUT = {
 export const TAG_GROUPS = [
   {
     id: 'tech', name: '技术', en: 'TECH', color: '#6fe3ff', icon: 'sword',
-    tags: ['Three.js', '图形学', '前端', '游戏交互', 'Shader', '工程化', 'CSS', 'Markdown', '漏洞', 'OWASP'],
+    tags: ['Three.js', '前端', '游戏交互', 'Shader', '工程化', 'CSS', 'Markdown', '漏洞', 'OWASP'],
   },
   {
     id: 'ai', name: '人工智能', en: 'AI', color: '#8ee36b', icon: 'anvil',
@@ -97,21 +95,16 @@ export const TAG_GROUPS = [
   },
   {
     id: 'create', name: '创作', en: 'CREATE', color: '#b9a4ff', icon: 'book',
-    tags: ['建站', '随笔', '设计', '传送门', '指南'],
+    tags: ['建站', '随笔', '传送门', '指南'],
   },
   {
     id: 'life', name: '生活', en: 'LIFE', color: '#ffb45a', icon: 'home',
     tags: ['生活', '美食', '读书', '科幻'],
   },
-  {
-    id: 'acg', name: '二次元', en: 'ACG', color: '#ff7fa8', icon: 'portal',
-    tags: ['刀剑神域', '游戏'],
-  },
 ];
 
 export const TAG_DESC = {
   'Three.js': '浏览器里的三维世界与场景搭建',
-  '图形学': '光照、材质、渲染与数学基础',
   '前端': '交互、界面与工程实践',
   '游戏交互': '操控、镜头、反馈与可玩性',
   'Shader': '片元着色器与 GLSL 小实验',
@@ -124,15 +117,12 @@ export const TAG_DESC = {
   'OWASP': 'Web 应用安全标准与风险清单',
   '建站': '从零搭建并维护个人主页',
   '随笔': '写给自己的记录与整理',
-  '设计': '视觉风格、色彩与审美',
   '传送门': '场景切换与空间叙事',
   '指南': '从零开始的实践与使用说明',
   '生活': '日常里值得记住的小事',
   '美食': '厨房里的实验记录',
   '读书': '阅读笔记与摘录',
   '科幻': '赛博朋克与未来想象',
-  '刀剑神域': '艾恩葛朗特相关的一切',
-  '游戏': '游戏体验与旅途手记',
 };
 
 // ---------------- 友链 ----------------

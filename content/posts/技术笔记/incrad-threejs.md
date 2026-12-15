@@ -2,7 +2,7 @@
 title: 在浏览器里造一座浮游城：Three.js 场景搭建手记
 date: 2026-11-28
 category: 技术笔记
-tags: [Three.js, 图形学, 前端]
+tags: [Three.js, 前端]
 excerpt: 从一座浮空岛、六座建筑和一片会呼吸的天空开始，记录如何用程序化建模与材质，把艾恩葛朗特搬进浏览器里。
 icon: castle
 read: 12
