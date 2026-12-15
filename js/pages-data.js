@@ -130,18 +130,18 @@ export const TAG_DESC = {
 export const FRIEND_GROUPS = [
   { id: 'blog', name: '技术博客', en: 'TECH BLOG', color: '#6fe3ff', icon: 'sword' },
   { id: 'design', name: '设计灵感', en: 'DESIGN', color: '#ff9fb8', icon: 'diamond' },
-  { id: 'hub', name: '社区与工具', en: 'COMMUNITY', color: '#56f0e0', icon: 'portal' },
+  { id: 'hub', name: '社区工具', en: 'COMMUNITY', color: '#56f0e0', icon: 'portal' },
 ];
 
 export const FRIENDS = [
-  { name: '浮空城手记', en: 'AINCRAD NOTES', group: 'blog', glyph: 'castle', color: '#6fe3ff', status: 'online', url: '#', desc: '独立开发者记录 Three.js、图形学与建站长文的地方，更新稳定，干货很多。' },
-  { name: '深夜书房', en: 'MIDNIGHT LIBRARY', group: 'blog', glyph: 'book', color: '#b9a4ff', status: 'online', url: '#', desc: '书评、影评与科幻随笔，适合在夜里关掉弹幕后慢慢读。' },
-  { name: '时钟塔日志', en: 'CHRONO LOG', group: 'blog', glyph: 'clock', color: '#ffd27a', status: 'away', url: '#', desc: '关于时间管理、效率工具与独立生活的安静角落。' },
-  { name: '像素锻造铺', en: 'PIXEL FORGE', group: 'design', glyph: 'anvil', color: '#ff9e5e', status: 'online', url: '#', desc: '低多边形建模、像素画与游戏美术的试验场，常有一些怪点子。' },
-  { name: '旅人驿站', en: 'WANDERER INN', group: 'design', glyph: 'home', color: '#ff9fb8', status: 'online', url: '#', desc: '旅行摄影与城市散步记录，收集世界各地的黄昏。' },
-  { name: '前端剑术馆', en: 'FRONTEND DOJO', group: 'hub', glyph: 'sword', color: '#7fb8ff', status: 'online', url: '#', desc: 'CSS 动效、界面设计与交互细节的练习场，每周一道小题目。' },
-  { name: '传送门社区', en: 'PORTAL HUB', group: 'hub', glyph: 'portal', color: '#56f0e0', status: 'online', url: '#', desc: '面向独立博主与技术爱好者的交流社区，也有不少好用的开源工具。' },
-  { name: '标签收藏家', en: 'TAG COLLECTOR', group: 'hub', glyph: 'tag', color: '#ffb45a', status: 'away', url: '#', desc: '整理知识体系与个人知识管理的实验笔记，结构清晰。' },
+  { name: 'Hayrsiane', en: 'Micro World', group: 'blog', glyph: 'book', color: '#b9a4ff', status: 'online', url: 'https://www.hayrsiane.com/', desc: '一个藏在日常里的小小世界。' },
+  { name: '余弦の博客', en: 'cosine', group: 'blog', glyph: 'clock', color: '#ffd27a', status: 'online', url: 'https://blog.cosine.ren/', desc: '= WA 的一声就哭了 =' },
+  { name: '应神上の博客', en: 'KAGUYA', group: 'blog', glyph: 'anvil', color: '#ff9e5e', status: 'online', url: 'https://kaguyahi.github.io/astro-kaguya-action/', desc: '低多边形建模、像素画与游戏美术的试验场，常有一些怪点子。' },
+  { name: '开发者导航', en: 'codernav', group: 'design', glyph: 'home', color: '#ff9fb8', status: 'online', url: 'https://codernav.com/', desc: '旅行摄影与城市散步记录，收集世界各地的黄昏。' },
+  { name: '资源网', en: 'heeee', group: 'design', glyph: 'sword', color: '#7fb8ff', status: 'online', url: 'https://heeee.com/', desc: 'CSS 动效、界面设计与交互细节的练习场，每周一道小题目。' },
+  { name: '黑客街', en: 'hackjie', group: 'design', glyph: 'portal', color: '#56f0e0', status: 'online', url: 'https://www.hackjie.com/', desc: '面向独立博主与技术爱好者的交流社区，也有不少好用的开源工具。' },
+  { name: 'AI资讯', en: 'AIHOT', group: 'hub', glyph: 'tag', color: '#ffb45a', status: 'online', url: 'https://aihot.news/', desc: '今日AI热点与大模型动态。' },
+  { name: '看番小站', en: 'VIVY', group: 'hub', glyph: 'castle', color: '#6fe3ff', status: 'online', url: 'https://vivyv.com/', desc: '看番小站，没有广告。' },
 ];
 
 export const FRIEND_APPLY = {
