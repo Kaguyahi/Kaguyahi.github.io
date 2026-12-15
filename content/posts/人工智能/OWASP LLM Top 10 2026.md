@@ -2,7 +2,7 @@
 title: OWASP LLM Top 10 2026
 date: 2026-12-15
 category: 人工智能
-tags: [LLM, AI, 漏洞，OWASP]
+tags: [LLM, AI, 漏洞, OWASP]
 excerpt: 2026 年 8 月，OWASP 发布《Top 10 for LLM Applications 2026》。
 icon: diamond
 read: 9

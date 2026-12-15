@@ -99,7 +99,7 @@ def split_inline_list(text: str):
         elif ch in ("'", '"'):
             quote = ch
             buf.append(ch)
-        elif ch == ",":
+        elif ch in (",", "，"):
             items.append("".join(buf))
             buf = []
         else:
