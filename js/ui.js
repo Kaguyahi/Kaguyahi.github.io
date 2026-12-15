@@ -138,6 +138,9 @@ export class GameUI {
     head.style.display = isPlaylist ? 'none' : '';
     panel.classList.toggle('hidden', !isPlaylist);
     if (isPlaylist) {
+      // 懒加载：首次切到歌单时才插入 src，避免打开/刷新页面即请求并播放
+      const frame = panel.querySelector('#playlistFrame');
+      if (frame && !frame.src && frame.dataset.src) frame.src = frame.dataset.src;
       const h3 = head.querySelector('h3');
       h3.innerHTML = '歌单 <small>NOW PLAYING</small>';
       head.querySelector('span').textContent = '网易云音乐 · 外链播放器';

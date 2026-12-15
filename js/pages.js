@@ -776,7 +776,7 @@ export class PagesUI {
     // center
     const cards = filtered.map((f) => {
       const gm = FRIEND_GROUPS.find((g) => g.id === f.group) || { name: '其他', color: f.color };
-      return `<article class="friend-card" id="friend-${f.idx}" style="--fc:${f.color}">
+      return `<article class="friend-card" id="friend-${f.idx}" data-action="friend-visit" data-idx="${f.idx}" style="--fc:${f.color}">
         <div class="fc-top">
           <div class="fc-avatar" style="color:${f.color}; border-color:${f.color}66; background:${f.color}1c">${icon(f.glyph)}</div>
           <div class="fc-name"><h4>${esc(f.name)}</h4><small>${esc(f.en)}</small></div>
