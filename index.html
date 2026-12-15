@@ -6,6 +6,12 @@
   <meta name="description" content="刀剑神域 · 艾恩葛朗特 —— 一位黑衣剑士的博客首页" />
   <title>刀剑神域 · 艾恩葛朗特 | 起始之镇</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,3 61,32 32,61 3,32' fill='%230c1b33' stroke='%236fe3ff' stroke-width='3'/%3E%3Cpath d='M20 44 L44 20 M44 44 L20 20' stroke='%23e8c47a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script>
+    // 仅在首次访问时展示 LINK START 开场；同一浏览器后续刷新直接进入地图。
+    try {
+      if (localStorage.getItem('aincrad:visited') === '1') document.documentElement.classList.add('skip-start');
+    } catch (e) { /* 隐私模式等场景下 localStorage 不可用，按首次访问处理 */ }
+  </script>
   <link rel="stylesheet" href="./css/style.css" />
   <script type="importmap">
     {

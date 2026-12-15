@@ -261,6 +261,11 @@ export class GameUI {
     s.classList.add('is-out');
     setTimeout(() => { s.style.display = 'none'; }, 1400);
   }
+  hideStartImmediate() {
+    const s = document.getElementById('startScreen');
+    s.classList.add('is-out');
+    s.style.display = 'none';
+  }
 
   // ---------------- teleport ----------------
   showTeleport(mod) {

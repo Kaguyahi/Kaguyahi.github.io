@@ -437,6 +437,7 @@ body.is-playing { cursor: none; }
   background: transparent;
 }
 .start-screen.is-out { opacity: 0; transform: scale(1.035); pointer-events: none; visibility: hidden; }
+.skip-start .start-screen { display: none !important; }
 .start-shade {
   position: absolute; inset: 0;
   background:

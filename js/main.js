@@ -397,6 +397,7 @@ function startSequence() {
 
 function finishStart() {
   state.started = true;
+  markVisited();
   state.mode = 'play';
   state.flight = {
     t: 0, dur: 2.5,
@@ -420,6 +421,28 @@ function finishStart() {
     ui.pushLog('靠近建筑按 <b style="color:#ffe3a8">E</b> 交互，或点击铭牌自动寻路。', 'gold');
     ui.toast('欢迎回到 艾恩葛朗特 · 第 1 层', 'gold');
   }, 500);
+}
+
+// 首次访问后记住标记：之后刷新直接进入地图，不再展示 LINK START
+function markVisited() {
+  try { localStorage.setItem('aincrad:visited', '1'); } catch (e) { /* ignore */ }
+}
+function skipStartScreen() {
+  state.started = true;
+  state.mode = 'play';
+  state.flight = null;
+  state.camRig.init = false;
+  ui.hideStartImmediate();
+  ui.showHud();
+  sfx.init();
+  sfx.startAmbient();
+  const route = parseRoute(location.hash);
+  const startRoute = route && route !== 'home' ? route : null;
+  if (startRoute) {
+    setTimeout(() => {
+      if (state.started && state.mode === 'play' && !state.teleport) openRouteInternal(startRoute);
+    }, 200);
+  }
 }
 
 const LOAD_STEPS = [
@@ -944,6 +967,7 @@ window.addEventListener('popstate', () => syncFromLocation());
 window.addEventListener('hashchange', () => syncFromLocation());
 
 // kick off
+if (document.documentElement.classList.contains('skip-start')) skipStartScreen();
 requestAnimationFrame(tick);
 window.__AINCRAD_READY__ = true;
 window.__AINCRAD__ = { state, world, ui, pages, hero, camera, renderer, scene, composer, bloomPass, LINKS, triggerInteract, focusModule, closeTeleport, showPage, openArticleInternal, closePage, syncFromLocation, interByMod };
