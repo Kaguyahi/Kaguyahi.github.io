@@ -26,6 +26,10 @@ export function icon(name, cls = '') {
 }
 
 const MAP = { size: 380, c: 190, scale: 142 / 31.6 };
+const hasTextSelection = () => {
+  const sel = window.getSelection && window.getSelection();
+  return !!(sel && !sel.isCollapsed && sel.toString().trim());
+};
 export const SEARCH_ENGINES = {
   bing: { label: 'Bing', tag: 'BING', url: 'https://www.bing.com/search?q=' },
   google: { label: 'Google', tag: 'GOOGLE', url: 'https://www.google.com/search?q=' },
@@ -320,12 +324,16 @@ export class GameUI {
           <span class="mc-state ${linked ? 'is-linked' : ''}"><i></i>${linked ? '已链接' : '待配置'}</span>
           <span class="mc-go">›</span>
         </div>`;
-      btn.addEventListener('click', () => { this.cb.onMenuSelect && this.cb.onMenuSelect(id); });
+      btn.addEventListener('click', () => {
+        if (hasTextSelection()) return;
+        this.cb.onMenuSelect && this.cb.onMenuSelect(id);
+      });
       grid.appendChild(btn);
     }
     // 绑定左侧菜单标签页切换
     document.querySelectorAll('.side-tabs li').forEach((li) => {
       li.addEventListener('click', () => {
+        if (hasTextSelection()) return;
         const tab = li.dataset.tab;
         if (!tab) return;
         this._switchMenuTab(tab);

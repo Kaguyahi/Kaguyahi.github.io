@@ -806,6 +806,9 @@ export class PagesUI {
   //  Delegated actions
   // ============================================================
   _onClick(e) {
+    // 拖选文字后浏览器仍可能触发 click，有文本选区时忽略页面跳转类操作，避免误触
+    const sel = window.getSelection && window.getSelection();
+    if (sel && !sel.isCollapsed && sel.toString().trim()) return;
     // 正文内链接：脚注 / 页内锚点只滚动内容区，避免改变 hash 路由打断页面
     const anchor = e.target.closest && e.target.closest('.md-body a[href]');
     if (anchor && this.overlay.contains(anchor)) {

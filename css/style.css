@@ -1802,3 +1802,12 @@ body.is-menu .menu-overlay .menu-card, body.is-menu .menu-overlay .side-tabs li,
 body.is-page .page-overlay button, body.is-page .page-overlay a, body.is-page .page-overlay [data-action],
 body.is-page .page-overlay input, body.is-page .page-overlay textarea, body.is-page .page-overlay select,
 body.is-page .page-overlay label, body.is-page .page-overlay .friend-card { cursor: pointer; }
+
+/* ============================================================
+   Selectable text: menus, content pages, teleport & chat log
+   ============================================================ */
+.menu-overlay, .menu-overlay *,
+.page-overlay, .page-overlay *,
+.teleport-overlay, .teleport-overlay *,
+.chat-body, .chat-body *,
+.search-input { -webkit-user-select: text; user-select: text; }
