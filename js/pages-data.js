@@ -138,7 +138,6 @@ export const FRIENDS = [
   { name: '资源网', en: 'heeee', group: 'design', avatar: 'https://heeee.com/wp-content/uploads/2023/12/cropped-logo-270x270.webp', glyph: 'sword', color: '#7fb8ff', status: 'online', url: 'https://heeee.com/', desc: '资源爱好者的网上家园。' },
   { name: '黑客街', en: 'hackjie', group: 'design', avatar: 'https://www.hackjie.com/wp-content/uploads/2020/07/hackjieico.png', glyph: 'portal', color: '#56f0e0', status: 'online', url: 'https://www.hackjie.com/', desc: '黑客零基础入门导航。' },
   { name: 'AI资讯', en: 'AIHOT', group: 'hub', avatar: 'https://cdn.jsdelivr.net/gh/KKKKhazix/AIHOT@main/site/brand/icon-192.png', glyph: 'tag', color: '#ffb45a', status: 'online', url: 'https://aihot.news/', desc: '今日AI热点与大模型动态。' },
-  { name: '看番小站', en: 'VIVY', group: 'hub', avatar: 'https://vivyv.com/favicon.png', glyph: 'castle', color: '#6fe3ff', status: 'online', url: 'https://vivyv.com/', desc: '看番小站，没有广告。' },
 ];
 
 export const FRIEND_APPLY = {
