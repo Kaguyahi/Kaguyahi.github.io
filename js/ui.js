@@ -12,6 +12,9 @@ export const ICONS = {
   volume: '<path d="M4 9.2v5.6h3.8L13 18.4V5.6L7.8 9.2H4zM16.2 9.2a4 4 0 0 1 0 5.6M18.8 6.6a7.8 7.8 0 0 1 0 10.8"/>',
   mute: '<path d="M4 9.2v5.6h3.8L13 18.4V5.6L7.8 9.2H4zM16.4 9.4l5 5.2M21.4 9.4l-5 5.2"/>',
   fullscreen: '<path d="M4.2 9V4.2H9M15 4.2h4.8V9M19.8 15v4.8H15M9 19.8H4.2V15"/>',
+  zoomIn: '<circle cx="10.8" cy="10.8" r="6.6"/><path d="M10.8 8v5.6M8 10.8h5.6M15.7 15.7l4.7 4.7"/>',
+  zoomOut: '<circle cx="10.8" cy="10.8" r="6.6"/><path d="M8 10.8h5.6M15.7 15.7l4.7 4.7"/>',
+  target: '<circle cx="12" cy="12" r="6.2"/><circle cx="12" cy="12" r="1.9"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3"/>',
   sword: '<path d="M5 19l2.4-2.4M4 20l2-2M7.5 16.5l9.8-11.8L20 4l-.7 2.7L7.5 16.5zM6 14.6l3.4 3.4M4.6 18.2l1.2 1.2"/>',
   chevron: '<path d="M9 5l7 7-7 7"/>',
   diamond: '<path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/>',
@@ -52,8 +55,14 @@ export class GameUI {
     $('linkStartBtn').addEventListener('click', () => this.cb.onStart && this.cb.onStart());
     $('btnSound').innerHTML = icon('volume');
     $('btnFull').innerHTML = icon('fullscreen');
+    $('btnZoomIn').innerHTML = icon('zoomIn');
+    $('btnZoomOut').innerHTML = icon('zoomOut');
+    $('btnResetView').innerHTML = icon('target');
     $('btnSound').addEventListener('click', () => this.cb.onToggleSound && this.cb.onToggleSound());
     $('btnFull').addEventListener('click', () => this.cb.onFullscreen && this.cb.onFullscreen());
+    $('btnZoomIn').addEventListener('click', () => this.cb.onZoomIn && this.cb.onZoomIn());
+    $('btnZoomOut').addEventListener('click', () => this.cb.onZoomOut && this.cb.onZoomOut());
+    $('btnResetView').addEventListener('click', () => this.cb.onResetView && this.cb.onResetView());
     $('btnMenu').addEventListener('click', () => this.openMenu());
     $('menuClose').addEventListener('click', () => this.closeMenu());
     $('tpBack').addEventListener('click', () => this.cb.onTeleportBack && this.cb.onTeleportBack());
@@ -188,6 +197,7 @@ export class GameUI {
   openMenu() {
     if (this.teleportOpen) return;
     this.menuOpen = true;
+    document.body.classList.add('is-menu');
     document.getElementById('menuOverlay').classList.remove('hidden');
     this._tickClock();
     if (this.cb.onMenuOpen) this.cb.onMenuOpen();
@@ -195,6 +205,7 @@ export class GameUI {
   closeMenu(fromCb = false) {
     if (!this.menuOpen) return;
     this.menuOpen = false;
+    document.body.classList.remove('is-menu');
     document.getElementById('menuOverlay').classList.add('hidden');
     if (!fromCb && this.cb.onMenuClose) this.cb.onMenuClose();
     else if (fromCb && this.cb.onMenuClose) this.cb.onMenuClose();

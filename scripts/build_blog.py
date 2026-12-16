@@ -47,10 +47,10 @@ DEFAULT_ICONS = {
     "人工智能": "anvil",
 }
 KNOWN_TAGS = {
-    "Three.js", "前端", "游戏交互", "Shader", "工程化", "CSS", "Markdown",
-    "漏洞", "OWASP", "AI", "LLM",
+    "Three.js", "前端", "CSS", "Markdown",
+    "漏洞", "OWASP", "安全", "AI", "LLM", "大模型",
     "建站", "随笔", "传送门", "指南",
-    "生活", "美食", "读书", "科幻",
+    "生活", "读书", "科幻",
 }
 
 FRONT_MATTER_RE = re.compile(r"\A---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n|\Z)", re.S)

@@ -1,7 +1,7 @@
 // ============================================================
 //  AUTO-GENERATED FILE — 由 scripts/build_blog.py 自动生成，请勿手动编辑
 //  文章源文件：content/posts/*.md
-//  构建时间：2026-12-15 22:09:18
+//  构建时间：2026-12-16 09:26:58
 // ============================================================
 export const ARTICLES = [
   {
@@ -132,6 +132,8 @@ export const ARTICLES = [
     "tags": [
       "LLM",
       "AI",
+      "大模型",
+      "安全",
       "漏洞",
       "OWASP"
     ],
@@ -247,7 +249,6 @@ export const ARTICLES = [
     "category": "技术笔记",
     "tags": [
       "Three.js",
-      "游戏交互",
       "前端"
     ],
     "excerpt": "固定俯角的 2.5D 视角如何既保留地图感，又让镜头跟随足够顺滑？聊聊指数阻尼、边界约束与缩放曲线。",
@@ -289,7 +290,6 @@ export const ARTICLES = [
     "date": "2026-09-07",
     "category": "技术笔记",
     "tags": [
-      "Shader",
       "传送门"
     ],
     "excerpt": "旋涡、符文、边缘辉光与空间扭曲——把传送门拆成几层叠加的片元噪声，再交给后期泛光收尾。",
@@ -378,8 +378,7 @@ export const ARTICLES = [
     "date": "2025-12-18",
     "category": "技术笔记",
     "tags": [
-      "前端",
-      "工程化"
+      "前端"
     ],
     "excerpt": "从域名、缓存到 GitHub Pages 与自动化流程，把上线前需要确认的小事一次列清楚，然后安心出发。",
     "read": 6,
@@ -432,7 +431,6 @@ export const ARTICLES = [
     "tags": [
       "前端",
       "CSS",
-      "Shader",
       "建站"
     ],
     "excerpt": "斜切面板、半透明玻璃与细微的悬浮抖动——游戏 HUD 的可读性，往往来自克制的动效与留白。",
@@ -470,4 +468,4 @@ export const ARTICLES = [
   }
 ];
 
-export const ARTICLES_BUILD_META = {"builtAt": "2026-12-15 22:09:18", "count": 9};
+export const ARTICLES_BUILD_META = {"builtAt": "2026-12-16 09:26:58", "count": 9};

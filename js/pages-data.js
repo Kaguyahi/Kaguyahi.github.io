@@ -53,7 +53,7 @@ export const ABOUT = {
   ],
   facts: [
     { k: '所在地', v: '艾恩葛朗特 · 第 1 层' },
-    { k: '职业', v: '前端工程师' },
+    { k: '职业', v: '网络安全工程师' },
     { k: '常用武器', v: 'TypeScript / Three.js' },
     { k: '隐藏技能', v: '凌晨煮咖喱' },
   ],
@@ -87,11 +87,11 @@ export const ABOUT = {
 export const TAG_GROUPS = [
   {
     id: 'tech', name: '技术', en: 'TECH', color: '#6fe3ff', icon: 'sword',
-    tags: ['Three.js', '前端', '游戏交互', 'Shader', '工程化', 'CSS', 'Markdown', '漏洞', 'OWASP'],
+    tags: ['Three.js', '前端', 'CSS', 'Markdown', '漏洞', 'OWASP', '安全'],
   },
   {
     id: 'ai', name: '人工智能', en: 'AI', color: '#8ee36b', icon: 'anvil',
-    tags: ['AI', 'LLM'],
+    tags: ['AI', 'LLM', '大模型'],
   },
   {
     id: 'create', name: '创作', en: 'CREATE', color: '#b9a4ff', icon: 'book',
@@ -99,28 +99,26 @@ export const TAG_GROUPS = [
   },
   {
     id: 'life', name: '生活', en: 'LIFE', color: '#ffb45a', icon: 'home',
-    tags: ['生活', '美食', '读书', '科幻'],
+    tags: ['生活', '读书', '科幻'],
   },
 ];
 
 export const TAG_DESC = {
   'Three.js': '浏览器里的三维世界与场景搭建',
   '前端': '交互、界面与工程实践',
-  '游戏交互': '操控、镜头、反馈与可玩性',
-  'Shader': '片元着色器与 GLSL 小实验',
-  '工程化': '构建、部署与开发流程',
   'CSS': '布局、动效与界面质感',
   'Markdown': '用纯文本写作，让内容回归表达',
   'AI': '人工智能、机器学习与智能应用',
   'LLM': '大语言模型、提示词与智能体实践',
+  '大模型': '大模型技术、应用与安全观察',
   '漏洞': '安全缺陷、攻防与漏洞分析',
   'OWASP': 'Web 应用安全标准与风险清单',
+  '安全': '网络安全、防护实践与风险认知',
   '建站': '从零搭建并维护个人主页',
   '随笔': '写给自己的记录与整理',
   '传送门': '场景切换与空间叙事',
   '指南': '从零开始的实践与使用说明',
   '生活': '日常里值得记住的小事',
-  '美食': '厨房里的实验记录',
   '读书': '阅读笔记与摘录',
   '科幻': '赛博朋克与未来想象',
 };

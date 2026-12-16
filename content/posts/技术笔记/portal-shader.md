@@ -2,7 +2,7 @@
 title: 纹章与辉光：用一段 Shader 写一扇传送门
 date: 2026-09-07
 category: 技术笔记
-tags: [Shader, 传送门]
+tags: [传送门]
 excerpt: 旋涡、符文、边缘辉光与空间扭曲——把传送门拆成几层叠加的片元噪声，再交给后期泛光收尾。
 icon: portal
 read: 10

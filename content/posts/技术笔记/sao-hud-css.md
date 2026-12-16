@@ -2,7 +2,7 @@
 title: 用 CSS 与 Canvas 画出 SAO 风格界面
 date: 2024-11-09
 category: 技术笔记
-tags: [前端, CSS, Shader, 建站]
+tags: [前端, CSS, 建站]
 excerpt: 斜切面板、半透明玻璃与细微的悬浮抖动——游戏 HUD 的可读性，往往来自克制的动效与留白。
 icon: tag
 read: 7

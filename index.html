@@ -93,6 +93,10 @@
             <div class="map-corner tl"></div><div class="map-corner tr"></div><div class="map-corner bl"></div><div class="map-corner br"></div>
           </div>
           <div class="map-side">
+            <button class="icon-btn" id="btnZoomIn" title="放大视角 (+)" aria-label="放大视角"></button>
+            <button class="icon-btn" id="btnZoomOut" title="拉远视角 (-)" aria-label="拉远视角"></button>
+            <button class="icon-btn" id="btnResetView" title="重置视角 (R)" aria-label="重置视角"></button>
+            <span class="map-side-sep" aria-hidden="true"></span>
             <button class="icon-btn" id="btnSound" title="音效开关" aria-label="音效开关"></button>
             <button class="icon-btn" id="btnFull" title="全屏" aria-label="全屏"></button>
           </div>
@@ -119,6 +123,7 @@
         <span><kbd>Shift</kbd> 疾跑</span>
         <span><kbd>E</kbd> 交互</span>
         <span><kbd>M</kbd> 菜单</span>
+        <span><kbd>拖动</kbd> 视角 <kbd>滚轮</kbd> 缩放</span>
         <span><kbd>点击地面</kbd> 寻路</span>
       </div>
 
@@ -198,9 +203,11 @@
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
           <span><kbd>E</kbd> 交互</span>
           <span><kbd>M</kbd> 菜单</span>
+          <span><kbd>拖动</kbd> 旋转视角</span>
+          <span><kbd>滚轮</kbd> 缩放</span>
           <span><kbd>鼠标点击</kbd> 寻路</span>
         </div>
-        <div class="start-touch">点击地面或建筑铭牌自动寻路，抵达后自动交互</div>
+        <div class="start-touch">点击地面或建筑铭牌自动寻路；单指拖动旋转视角，双指捏合缩放</div>
       </div>
       <div class="start-footer">
         <span>© 2026 AINCRAD ARCHIVE</span>
@@ -253,7 +260,7 @@
             <div class="side-tip">
               <small>TIP</small>
               <p>在城镇中靠近任意建筑，按 <kbd>E</kbd> 即可交互并启动传送。</p>
-              <p>也可以点击地图铭牌自动寻路，或直接点击地面移动。</p>
+              <p>按住地图拖动旋转视角，滚轮缩放，<kbd>R</kbd> 重置；点击铭牌或地面可自动寻路。</p>
             </div>
           </aside>
           <main class="menu-main">

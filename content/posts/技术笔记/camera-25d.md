@@ -2,7 +2,7 @@
 title: 从零实现一个 2.5D 摄像机：跟随、阻尼与视差
 date: 2026-10-16
 category: 技术笔记
-tags: [Three.js, 游戏交互, 前端]
+tags: [Three.js, 前端]
 excerpt: 固定俯角的 2.5D 视角如何既保留地图感，又让镜头跟随足够顺滑？聊聊指数阻尼、边界约束与缩放曲线。
 icon: diamond
 read: 9

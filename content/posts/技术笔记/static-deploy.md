@@ -2,7 +2,7 @@
 title: 给独立开发者的静态站点部署清单
 date: 2025-12-18
 category: 技术笔记
-tags: [前端, 工程化]
+tags: [前端]
 excerpt: 从域名、缓存到 GitHub Pages 与自动化流程，把上线前需要确认的小事一次列清楚，然后安心出发。
 icon: sword
 read: 6

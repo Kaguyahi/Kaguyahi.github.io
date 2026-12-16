@@ -340,7 +340,8 @@ body.is-playing { cursor: none; }
 }
 .map-floor small { font-size: 9px; letter-spacing: 2px; color: rgba(160, 215, 240, 0.7); }
 .map-floor b { font-size: 15px; letter-spacing: 1px; color: var(--cyan); }
-.map-side { display: flex; flex-direction: column; gap: 8px; }
+.map-side { display: flex; flex-direction: column; gap: 7px; }
+.map-side-sep { width: 20px; height: 1px; margin: 1px auto; background: linear-gradient(90deg, transparent, rgba(111, 227, 255, 0.45), transparent); }
 .icon-btn {
   width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, rgba(8, 20, 38, 0.9), rgba(12, 32, 56, 0.8));
@@ -1700,3 +1701,16 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ============================================================
+   Menu & content pages: native mouse cursor (reticle stays on map)
+   ============================================================ */
+body.is-menu, body.is-page { cursor: default; }
+body.is-menu .cursor, body.is-page .cursor { display: none !important; }
+body.is-menu .menu-overlay, body.is-menu .menu-overlay *,
+body.is-page .page-overlay, body.is-page .page-overlay * { cursor: inherit; }
+body.is-menu .menu-overlay button, body.is-menu .menu-overlay a, body.is-menu .menu-overlay [role="button"],
+body.is-menu .menu-overlay .menu-card, body.is-menu .menu-overlay .side-tabs li,
+body.is-page .page-overlay button, body.is-page .page-overlay a, body.is-page .page-overlay [data-action],
+body.is-page .page-overlay input, body.is-page .page-overlay textarea, body.is-page .page-overlay select,
+body.is-page .page-overlay label, body.is-page .page-overlay .friend-card { cursor: pointer; }

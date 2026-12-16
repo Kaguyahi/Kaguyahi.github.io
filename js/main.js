@@ -54,6 +54,16 @@ hero.root.position.set(WORLD.startX, 0, WORLD.startZ);
 
 const sfx = new Sfx();
 const PLAYER_R = 0.42;
+// 自由镜头：默认机位与原固定机位完全一致（pitch ≈ 22.3°，距离 ≈ 27.1）
+const CAM_DEF = { dist: Math.hypot(25.1, 10.3), pitch: Math.atan2(10.3, 25.1), pivotY: 3.3, lookZ: -0.6 };
+const CAM_ZOOM_MIN = 0.58;
+const CAM_ZOOM_MAX = 2.15;
+const CAM_PITCH_MIN = 0.30;
+const CAM_PITCH_MAX = 1.25;
+const CAM_DRAG_YAW = 0.0058;
+const CAM_DRAG_PITCH = 0.0042;
+const camPointers = new Map();
+let pinchPrevDist = 0;
 
 const state = {
   mode: 'title',
@@ -75,6 +85,8 @@ const state = {
   zone: '',
   camZoom: 1,
   camZoomTarget: 1,
+  camOrbit: { yaw: 0, yawT: 0, pitch: CAM_DEF.pitch, pitchT: CAM_DEF.pitch },
+  camDrag: null,
   camRig: { pos: new THREE.Vector3(12, 15, 40), look: new THREE.Vector3(-3.6, 4.6, -5.2), init: false },
   pointer: { x: window.innerWidth / 2, y: window.innerHeight / 2, ndc: new THREE.Vector2(), down: false, downX: 0, downY: 0, moved: false },
   hoverPickPending: false,
@@ -111,6 +123,9 @@ const ui = new GameUI({
   onStart: () => startSequence(),
   onToggleSound: () => toggleSound(),
   onFullscreen: () => toggleFullscreen(),
+  onZoomIn: () => { zoomBy(0.83); sfx.click(); },
+  onZoomOut: () => { zoomBy(1.2); sfx.click(); },
+  onResetView: () => { if (resetCameraView()) { ui.toast('视角已重置'); sfx.click(); } },
   onLabelClick: (id) => { if (state.mode === 'play') focusModule(id); },
   onLabelHover: (id, on) => {
     if (on) { state.labelHoverId = id; if (state.started) sfx.hover(); }
@@ -122,6 +137,9 @@ const ui = new GameUI({
     state.keys.clear();
     state.targetPos = null;
     state.autoInteractId = null;
+    state.camDrag = null;
+    camPointers.clear();
+    pinchPrevDist = 0;
     ui.setNearby(null);
     state.nearbyId = null;
     enterOverlayPerf();
@@ -265,6 +283,11 @@ function enterOverlayPerf() {
   renderer.shadowMap.autoUpdate = false;
 }
 function exitOverlayPerf() {
+  // 回到地图：重置准星的悬停/按下残留状态，避免刚关闭菜单或页面时准星停留在高亮样式
+  state.domHover = false;
+  state.hoverPickPending = true;
+  const reticle = document.getElementById('cursor');
+  if (reticle) reticle.classList.remove('is-hover', 'is-down');
   if (!pagePerf) return;
   bloomPass.enabled = pagePerf.bloom;
   renderer.shadowMap.autoUpdate = pagePerf.shadowAuto;
@@ -298,6 +321,9 @@ function activatePageMode(route) {
   state.targetPos = null;
   state.autoInteractId = null;
   state.autoDeflect = null;
+  state.camDrag = null;
+  camPointers.clear();
+  pinchPrevDist = 0;
   state.nearbyId = null;
   state.hoverId = null;
   state.labelHoverId = null;
@@ -557,8 +583,13 @@ function updatePlayer(dt) {
 
   if (hasKeys) {
     state.targetPos = null; state.autoInteractId = null; state.autoDeflect = null;
-    const len = Math.hypot(ix, iz);
-    dirX = ix / len; dirZ = iz / len; want = true;
+    // 按键方向相对当前镜头朝向：W 永远朝屏幕前方走，A/D 左右横移
+    const yaw = state.camOrbit.yaw;
+    const fwd = -iz;
+    const mx = Math.cos(yaw) * ix - Math.sin(yaw) * fwd;
+    const mz = -Math.sin(yaw) * ix - Math.cos(yaw) * fwd;
+    const len = Math.hypot(mx, mz) || 1;
+    dirX = mx / len; dirZ = mz / len; want = true;
   } else if (state.targetPos && state.mode === 'play') {
     toTX = state.targetPos.x - p.x; toTZ = state.targetPos.z - p.z;
     const dist = Math.hypot(toTX, toTZ);
@@ -683,9 +714,27 @@ function titleCamera(t) {
 
 function gameplayCamDesired(outPos, outLook) {
   const p = state.player;
-  const z = state.camZoom;
-  outPos.set(p.x, 13.6 * z, p.z + 24.5 * z);
-  outLook.set(p.x, 3.3, p.z - 0.6);
+  const orbit = state.camOrbit;
+  const dist = CAM_DEF.dist * state.camZoom;
+  const horiz = Math.cos(orbit.pitch) * dist;
+  const vert = Math.sin(orbit.pitch) * dist;
+  const lx = p.x, ly = CAM_DEF.pivotY, lz = p.z + CAM_DEF.lookZ;
+  outLook.set(lx, ly, lz);
+  outPos.set(lx + Math.sin(orbit.yaw) * horiz, ly + vert, lz + Math.cos(orbit.yaw) * horiz);
+}
+
+function zoomBy(factor) {
+  if (state.mode !== 'play') return;
+  state.camZoomTarget = clamp(state.camZoomTarget * factor, CAM_ZOOM_MIN, CAM_ZOOM_MAX);
+}
+
+function resetCameraView() {
+  if (state.mode !== 'play') return false;
+  const orbit = state.camOrbit;
+  orbit.yawT = 0;
+  orbit.pitchT = CAM_DEF.pitch;
+  state.camZoomTarget = 1;
+  return true;
 }
 
 function updateCamera(dt) {
@@ -694,7 +743,10 @@ function updateCamera(dt) {
     titleCamera(state.titleT);
     return;
   }
-  state.camZoom = damp(state.camZoom, state.camZoomTarget, 6, dt);
+  const orbit = state.camOrbit;
+  state.camZoom = damp(state.camZoom, state.camZoomTarget, 7, dt);
+  orbit.yaw = dampAngle(orbit.yaw, orbit.yawT, 14, dt);
+  orbit.pitch = damp(orbit.pitch, orbit.pitchT, 14, dt);
   gameplayCamDesired(tmpV, tmpV2);
   if (state.flight) {
     const f = state.flight;
@@ -747,8 +799,8 @@ function updateLabels() {
 }
 
 function updateCompass() {
-  // camera looks north, compass reflects player's facing
-  const heading = (state.player.yaw * 180) / Math.PI;
+  // 指南针反映镜头朝向：默认 yaw=0 面向北（N），向右拖动旋转视角时顺时针增加
+  const heading = (-state.camOrbit.yaw * 180) / Math.PI;
   ui.updateCompass(heading);
 }
 
@@ -768,17 +820,79 @@ window.addEventListener('pointermove', (e) => {
   state.domHover = domHover;
   state.hoverPickPending = true;
   if (state.pointer.down && (Math.abs(e.clientX - state.pointer.downX) > 6 || Math.abs(e.clientY - state.pointer.downY) > 6)) state.pointer.moved = true;
+
+  // 触屏双指捏合缩放
+  if (e.pointerType === 'touch' && camPointers.has(e.pointerId)) {
+    camPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (camPointers.size >= 2) {
+      const pts = [...camPointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchPrevDist > 0 && d > 0) zoomBy(pinchPrevDist / d);
+      pinchPrevDist = d;
+      state.pointer.moved = true;
+      return;
+    }
+  }
+  // 鼠标 / 单指按住拖动：环绕主角旋转镜头（左右转向、上下调整俯仰）
+  const drag = state.camDrag;
+  if (drag && drag.id === e.pointerId) {
+    const dx = e.clientX - drag.lastX;
+    const dy = e.clientY - drag.lastY;
+    drag.lastX = e.clientX; drag.lastY = e.clientY;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 4) return;
+      drag.moved = true;
+    }
+    const orbit = state.camOrbit;
+    orbit.yawT -= dx * CAM_DRAG_YAW;
+    orbit.pitchT = clamp(orbit.pitchT + dy * CAM_DRAG_PITCH, CAM_PITCH_MIN, CAM_PITCH_MAX);
+    state.pointer.moved = true;
+  }
 });
 window.addEventListener('pointerdown', (e) => {
+  const onCanvas = e.target === canvas && state.mode === 'play';
+  if (e.pointerType === 'touch' && onCanvas) {
+    camPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (camPointers.size === 1) {
+      state.pointer.down = true; state.pointer.moved = false;
+      state.pointer.downX = e.clientX; state.pointer.downY = e.clientY;
+      state.camDrag = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, startX: e.clientX, startY: e.clientY, moved: false };
+    } else if (camPointers.size === 2) {
+      const pts = [...camPointers.values()];
+      pinchPrevDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      state.pointer.moved = true;
+      state.camDrag = null;
+    }
+    sfx.resume();
+    return;
+  }
   if (e.button === 0) {
     state.pointer.down = true; state.pointer.moved = false;
     state.pointer.downX = e.clientX; state.pointer.downY = e.clientY;
+    cursorEl.classList.add('is-down');
+  }
+  if (onCanvas && (e.button === 0 || e.button === 2)) {
+    state.camDrag = { id: e.pointerId, lastX: e.clientX, lastY: e.clientY, startX: e.clientX, startY: e.clientY, moved: false };
     cursorEl.classList.add('is-down');
   }
   sfx.resume();
 });
 window.addEventListener('pointerup', (e) => {
   cursorEl.classList.remove('is-down');
+  if (state.camDrag && state.camDrag.id === e.pointerId) {
+    if (state.camDrag.moved) state.pointer.moved = true;
+    state.camDrag = null;
+  }
+  if (e.pointerType === 'touch' && camPointers.has(e.pointerId)) {
+    camPointers.delete(e.pointerId);
+    pinchPrevDist = 0;
+    if (camPointers.size === 0) {
+      state.camDrag = null;
+    } else if (camPointers.size === 1) {
+      const [rid, rp] = camPointers.entries().next().value;
+      state.camDrag = { id: rid, lastX: rp.x, lastY: rp.y, startX: rp.x, startY: rp.y, moved: true };
+    }
+  }
   if (e.button !== 0 || !state.pointer.down) return;
   state.pointer.down = false;
   if (e.target !== canvas || state.pointer.moved) return;
@@ -792,13 +906,22 @@ window.addEventListener('pointerup', (e) => {
     if (r < 28.2) setMoveTarget(gp.x, gp.z);
   }
 });
+window.addEventListener('pointercancel', (e) => {
+  if (e.pointerType === 'touch') camPointers.delete(e.pointerId);
+  if (state.camDrag && state.camDrag.id === e.pointerId) state.camDrag = null;
+  if (camPointers.size === 0) pinchPrevDist = 0;
+  state.pointer.down = false;
+  cursorEl.classList.remove('is-down');
+});
 document.addEventListener('pointerleave', () => { cursorEl.classList.remove('is-on'); });
 window.addEventListener('pointerenter', () => { cursorEl.classList.add('is-on'); });
 window.addEventListener('contextmenu', (e) => { if (e.target === canvas) e.preventDefault(); });
-canvas.addEventListener('wheel', (e) => {
-  if (state.mode !== 'play' && state.mode !== 'menu' && state.mode !== 'teleport') return;
+window.addEventListener('wheel', (e) => {
+  if (state.mode !== 'play') return;
   e.preventDefault();
-  state.camZoomTarget = clamp(state.camZoomTarget + e.deltaY * 0.00095, 0.76, 1.36);
+  const unit = e.deltaMode === 1 ? 33 : (e.deltaMode === 2 ? 600 : 1);
+  const dy = clamp(e.deltaY * unit, -300, 300);
+  zoomBy(Math.exp(dy * 0.0009));
 }, { passive: false });
 
 window.addEventListener('keydown', (e) => {
@@ -834,12 +957,23 @@ window.addEventListener('keydown', (e) => {
     if (inter) triggerInteract(inter);
     return;
   }
+  if (!e.ctrlKey && !e.metaKey) {
+    if (code === 'KeyR') { if (resetCameraView()) ui.toast('视角已重置'); return; }
+    if (code === 'Equal' || code === 'NumpadAdd') { zoomBy(0.84); return; }
+    if (code === 'Minus' || code === 'NumpadSubtract') { zoomBy(1.19); return; }
+  }
   state.keys.add(code);
 });
 window.addEventListener('keyup', (e) => {
   state.keys.delete(e.code);
 });
-window.addEventListener('blur', () => { state.keys.clear(); });
+window.addEventListener('blur', () => {
+  state.keys.clear();
+  state.camDrag = null;
+  camPointers.clear();
+  pinchPrevDist = 0;
+  cursorEl.classList.remove('is-down');
+});
 
 function toggleSound() {
   sfx.init();
