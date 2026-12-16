@@ -1623,16 +1623,8 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
    Article reading page (tertiary page)
    ============================================================ */
 .reader { display: flex; flex-direction: column; }
-.reader-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-.reader-back-list {
-  display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;
-  font-size: 12px; letter-spacing: 1.4px; color: #eaf7ff; cursor: none; pointer-events: auto;
-  background: rgba(8, 22, 42, 0.42); border: 1px solid rgba(160, 226, 255, 0.36);
-  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); transition: 0.2s;
-}
-.reader-back-list:hover { background: rgba(30, 72, 112, 0.62); border-color: var(--pc); transform: translateX(-2px); }
-.reader-kicker { font-family: var(--font-hud); font-weight: 600; font-size: 11px; letter-spacing: 2.2px; color: var(--pc); white-space: nowrap; }
-.reader-kicker i { font-style: normal; font-size: 7px; color: var(--gold); margin: 0 4px; vertical-align: middle; }
+/* 阅读页去掉中间面板重复的标题栏，让正文从面板顶部开始 */
+.page-overlay[data-page="reading"] .pp-center .panel-head { display: none; }
 .reader-title { margin: 2px 0 10px; font-family: var(--font-title); font-size: clamp(24px, 2.15vw, 31px); font-weight: 900; line-height: 1.42; letter-spacing: 1.2px; color: #f8fdff; }
 .reader-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 11px; padding-bottom: 13px; margin-bottom: 18px; border-bottom: 1px solid rgba(150, 216, 248, 0.22); }
 .md-body { font-size: 14.5px; line-height: 1.95; color: rgba(226, 239, 251, 0.92); letter-spacing: 0.25px; word-break: break-word; }

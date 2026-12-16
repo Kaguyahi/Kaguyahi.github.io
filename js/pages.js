@@ -366,10 +366,6 @@ export class PagesUI {
       : '';
     this.el.center.innerHTML = `
       <article class="reader" id="article-${esc(article.id)}" style="--cc:${cc.color}">
-        <div class="reader-topbar">
-          <button class="reader-back-list" data-action="reader-back">← 返回文章列表</button>
-          <span class="reader-kicker">${esc(cc.en || 'ARTICLE')} <i>◆</i> ${esc(article.category)}</span>
-        </div>
         <h1 class="reader-title">${esc(article.title)}</h1>
         <div class="reader-meta">
           <span class="meta-date">${formatDateCN(article.date)}</span>
