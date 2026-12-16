@@ -776,9 +776,11 @@ export class PagesUI {
     // center
     const cards = filtered.map((f) => {
       const gm = FRIEND_GROUPS.find((g) => g.id === f.group) || { name: '其他', color: f.color };
+      const av = String(f.avatar || '').trim();
+      const avImg = av ? `<img src="${esc(av)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentElement.classList.remove('has-img');this.remove()">` : '';
       return `<article class="friend-card" id="friend-${f.idx}" data-action="friend-visit" data-idx="${f.idx}" style="--fc:${f.color}">
         <div class="fc-top">
-          <div class="fc-avatar" style="color:${f.color}; border-color:${f.color}66; background:${f.color}1c">${icon(f.glyph)}</div>
+          <div class="fc-avatar${av ? ' has-img' : ''}" style="color:${f.color}; border-color:${f.color}66; background:${f.color}1c">${icon(f.glyph || 'portal')}${avImg}</div>
           <div class="fc-name"><h4>${esc(f.name)}</h4><small>${esc(f.en)}</small></div>
           <span class="fc-status ${f.status}"><i></i>${f.status === 'online' ? '在线' : '暂离'}</span>
         </div>

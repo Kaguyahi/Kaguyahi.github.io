@@ -1310,10 +1310,13 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
 .friend-card:hover::before { opacity: 1; }
 .fc-top { display: flex; align-items: center; gap: 9px; }
 .fc-avatar {
+  position: relative; overflow: hidden;
   width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center;
   border: 1px solid; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 .fc-avatar svg { width: 19px; height: 19px; display: block; filter: drop-shadow(0 0 5px currentColor); }
+.fc-avatar img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
+.fc-avatar.has-img svg { opacity: 0.35; }
 .fc-name { flex: 1; min-width: 0; line-height: 1.25; }
 .fc-name h4 { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: 1px; color: #f2fbff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fc-name small { display: block; margin-top: 2px; font-family: var(--font-hud); font-weight: 600; font-size: 9.5px; letter-spacing: 1.5px; color: rgba(176, 216, 242, 0.58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -131,14 +131,14 @@ export const FRIEND_GROUPS = [
 ];
 
 export const FRIENDS = [
-  { name: 'Hayrsiane', en: 'Micro World', group: 'blog', glyph: 'book', color: '#b9a4ff', status: 'online', url: 'https://www.hayrsiane.com/', desc: '一个藏在日常里的小小世界。' },
-  { name: '余弦の博客', en: 'cosine', group: 'blog', glyph: 'clock', color: '#ffd27a', status: 'online', url: 'https://blog.cosine.ren/', desc: '= WA 的一声就哭了 =' },
-  { name: '应神上の博客', en: 'KAGUYA', group: 'blog', glyph: 'anvil', color: '#ff9e5e', status: 'online', url: 'https://kaguyahi.github.io/astro-kaguya-action/', desc: '低多边形建模、像素画与游戏美术的试验场，常有一些怪点子。' },
-  { name: '开发者导航', en: 'codernav', group: 'design', glyph: 'home', color: '#ff9fb8', status: 'online', url: 'https://codernav.com/', desc: '旅行摄影与城市散步记录，收集世界各地的黄昏。' },
-  { name: '资源网', en: 'heeee', group: 'design', glyph: 'sword', color: '#7fb8ff', status: 'online', url: 'https://heeee.com/', desc: 'CSS 动效、界面设计与交互细节的练习场，每周一道小题目。' },
-  { name: '黑客街', en: 'hackjie', group: 'design', glyph: 'portal', color: '#56f0e0', status: 'online', url: 'https://www.hackjie.com/', desc: '面向独立博主与技术爱好者的交流社区，也有不少好用的开源工具。' },
-  { name: 'AI资讯', en: 'AIHOT', group: 'hub', glyph: 'tag', color: '#ffb45a', status: 'online', url: 'https://aihot.news/', desc: '今日AI热点与大模型动态。' },
-  { name: '看番小站', en: 'VIVY', group: 'hub', glyph: 'castle', color: '#6fe3ff', status: 'online', url: 'https://vivyv.com/', desc: '看番小站，没有广告。' },
+  { name: 'Hayrsiane', en: 'Micro World', group: 'blog', avatar: 'https://cdn.imgos.cn/vip/2026/01/04/695a1e9196d1a.png', glyph: 'book', color: '#b9a4ff', status: 'online', url: 'https://www.hayrsiane.com/', desc: '一个藏在日常里的小小世界。' },
+  { name: '余弦の博客', en: 'cosine', group: 'blog', avatar: 'https://blog.cosine.ren/img/avatar.webp', glyph: 'clock', color: '#ffd27a', status: 'online', url: 'https://blog.cosine.ren/', desc: '= WA 的一声就哭了 =' },
+  { name: '应神上の博客', en: 'KAGUYA', group: 'blog', avatar: 'https://kaguyahi.github.io/astro-kaguya-action/img/avatar.webp', glyph: 'anvil', color: '#ff9e5e', status: 'online', url: 'https://kaguyahi.github.io/astro-kaguya-action/', desc: '探索世界的终极。' },
+  { name: '开发者导航', en: 'codernav', group: 'design', avatar: 'https://codernav.com/favicon.png', glyph: 'home', color: '#ff9fb8', status: 'online', url: 'https://codernav.com/', desc: '陌上花开，可缓缓归矣。' },
+  { name: '资源网', en: 'heeee', group: 'design', avatar: 'https://heeee.com/wp-content/uploads/2023/12/cropped-logo-270x270.webp', glyph: 'sword', color: '#7fb8ff', status: 'online', url: 'https://heeee.com/', desc: '资源爱好者的网上家园。' },
+  { name: '黑客街', en: 'hackjie', group: 'design', avatar: 'https://www.hackjie.com/wp-content/uploads/2020/07/hackjieico.png', glyph: 'portal', color: '#56f0e0', status: 'online', url: 'https://www.hackjie.com/', desc: '黑客零基础入门导航。' },
+  { name: 'AI资讯', en: 'AIHOT', group: 'hub', avatar: 'https://cdn.jsdelivr.net/gh/KKKKhazix/AIHOT@main/site/brand/icon-192.png', glyph: 'tag', color: '#ffb45a', status: 'online', url: 'https://aihot.news/', desc: '今日AI热点与大模型动态。' },
+  { name: '看番小站', en: 'VIVY', group: 'hub', avatar: 'https://vivyv.com/favicon.png', glyph: 'castle', color: '#6fe3ff', status: 'online', url: 'https://vivyv.com/', desc: '看番小站，没有广告。' },
 ];
 
 export const FRIEND_APPLY = {

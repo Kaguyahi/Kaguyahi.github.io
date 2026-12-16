@@ -236,7 +236,7 @@ export const LINKS = {
 - `ARTICLE_CATEGORIES`：文章分类（需与 `scripts/build_blog.py` 中的 `CATEGORIES` 保持一致）
 - `TAG_GROUPS` / `TAG_DESC`：标签分组与简介
 - `ABOUT`：关于页的个人档案、技能、历程、联系方式
-- `FRIEND_GROUPS` / `FRIENDS` / `FRIEND_APPLY`：友链数据与申请说明（把 `url: '#'` 换成真实地址后，「访问」按钮即可跳转）
+- `FRIEND_GROUPS` / `FRIENDS` / `FRIEND_APPLY`：友链数据与申请说明（把 `url: '#'` 换成真实地址后，「访问」按钮即可跳转；可选 `avatar` 字段填写头像图片地址，如 `https://...` 或本地 `assets/images/...`，不填或加载失败时回退为 `glyph` 图标）
 
 ### 3. 站内路由
 
