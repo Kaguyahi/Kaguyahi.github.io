@@ -916,9 +916,8 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
 
 /* ---- three floating panels: 1 : 2 : 1 ---- */
 .page-stage {
-  position: relative; z-index: 2; flex: 0 0 auto;
+  position: relative; z-index: 2; flex: 1 1 auto; min-height: 0;
   width: 100%; max-width: 2140px;
-  height: calc(100vh - 84px);
   margin: 0 auto;
   display: grid; grid-template-columns: 1fr 2fr 1fr;
   gap: clamp(8px, 0.85vw, 14px);
@@ -1090,14 +1089,6 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
   font-size: 11px; letter-spacing: 1px; color: rgba(196, 224, 244, 0.58);
   white-space: nowrap; overflow: hidden;
 }
-.page-foot-hint {
-  position: relative; z-index: 3; flex: none;
-  width: 100%;
-  display: flex; justify-content: flex-end; align-items: center; gap: 10px;
-  padding: 4px 2px 0; font-size: 10.5px; letter-spacing: 0.8px; line-height: 1.45;
-  color: rgba(200, 226, 246, 0.58); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
-}
-.page-foot-hint span:last-child { font-family: var(--font-hud); font-weight: 600; letter-spacing: 2px; opacity: 0.7; }
 .is-flash { animation: flashPulse 1.25s ease-out; border-color: var(--pc) !important; }
 @keyframes panelFloat {
   0%, 100% { transform: translate3d(0, 0, 0); }
@@ -1753,7 +1744,6 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
   .side-stats { gap: 6px; }
   .stat-box { padding: 7px 8px; }
   .stat-box b { font-size: 17px; }
-  .page-foot-hint span:last-child { display: none; }
   .td-count { margin-left: 0; }
   .ta-meta { display: none; }
   .side-item { gap: 8px; padding: 7px 8px; }
@@ -1765,7 +1755,7 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
 }
 @media (max-width: 980px) {
   .page-overlay { overflow-y: auto; overflow-x: hidden; justify-content: flex-start; padding: 10px 10px 16px; display: block; }
-  .page-top, .page-foot-hint { width: 100%; }
+  .page-top { width: 100%; }
   .pp-center { padding: 0; }
   .pp-left .panel-head, .pp-right .panel-head { padding-top: 13px; padding-bottom: 10px; }
   .pp-left .panel-foot, .pp-right .panel-foot { padding: 8px 14px; }
@@ -1783,7 +1773,6 @@ body.is-page .hud, body.is-page .world-labels { opacity: 0 !important; visibilit
   .panel-scroll { overflow-y: visible; max-height: none; }
   .pp-left .panel-scroll { max-height: 280px; overflow-y: auto; }
   .pp-right .panel-scroll { max-height: 320px; overflow-y: auto; }
-  .page-foot-hint { width: 100%; justify-content: center; padding-top: 12px; }
   .friend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .af-cover { display: flex; width: 96px; }
   .contact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

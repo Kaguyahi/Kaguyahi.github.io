@@ -377,7 +377,6 @@ html[data-theme="light"] .page-crumb em { color: color-mix(in srgb, var(--pc) 55
 html[data-theme="light"] .page-status { color: rgba(18, 42, 62, 0.7); text-shadow: none; }
 html[data-theme="light"] .page-status .live-dot { background: var(--green); box-shadow: none; }
 html[data-theme="light"] .page-status span { color: var(--gold-bright); }
-html[data-theme="light"] .page-foot-hint { color: rgba(18, 42, 62, 0.64); text-shadow: 0 1px 6px rgba(255, 255, 255, 0.8); }
 
 /* panels & cockpit deck */
 html[data-theme="light"] .panel-float {
@@ -700,7 +699,6 @@ html[data-theme="light"] .reader-title,
 html[data-theme="light"] .md-body h2,
 html[data-theme="light"] .md-body h3,
 html[data-theme="light"] .md-body h4 { color: #07151f; }
-html[data-theme="light"] .page-foot-hint { color: rgba(14, 36, 54, 0.8); text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 255, 255, 0.75); }
 html[data-theme="light"] .page-crumb,
 html[data-theme="light"] .page-status { color: rgba(14, 36, 54, 0.82); }
 html[data-theme="light"] .side-intro,
