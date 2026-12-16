@@ -126,6 +126,8 @@ const ui = new GameUI({
   onZoomIn: () => { zoomBy(0.83); sfx.click(); },
   onZoomOut: () => { zoomBy(1.2); sfx.click(); },
   onResetView: () => { if (resetCameraView()) { ui.toast('视角已重置'); sfx.click(); } },
+  onSearchFocus: () => { state.keys.clear(); state.targetPos = null; state.autoInteractId = null; state.camDrag = null; camPointers.clear(); pinchPrevDist = 0; },
+  onSearch: (url) => { window.open(url, '_blank', 'noopener,noreferrer'); },
   onLabelClick: (id) => { if (state.mode === 'play') focusModule(id); },
   onLabelHover: (id, on) => {
     if (on) { state.labelHoverId = id; if (state.started) sfx.hover(); }
@@ -133,6 +135,7 @@ const ui = new GameUI({
   },
   onMenuOpen: () => {
     if (state.mode !== 'play') return;
+    ui.blurSearch();
     state.mode = 'menu';
     state.keys.clear();
     state.targetPos = null;
@@ -311,6 +314,7 @@ function setUrlForPage(route, replace = false) {
   }
 }
 function activatePageMode(route) {
+  ui.blurSearch();
   if (ui.menuOpen) ui.closeMenu();
   enterOverlayPerf();
   state.mode = 'page';
@@ -496,6 +500,7 @@ function updateLoading(dt) {
 // ============================================================
 function triggerInteract(inter) {
   if (!inter || state.mode !== 'play') return;
+  ui.blurSearch();
   const mod = inter.mod;
   state.mode = 'teleport';
   state.targetPos = null;
@@ -918,6 +923,7 @@ window.addEventListener('pointerenter', () => { cursorEl.classList.add('is-on');
 window.addEventListener('contextmenu', (e) => { if (e.target === canvas) e.preventDefault(); });
 window.addEventListener('wheel', (e) => {
   if (state.mode !== 'play') return;
+  if (e.target && e.target.closest && e.target.closest('#hudLog')) return;
   e.preventDefault();
   const unit = e.deltaMode === 1 ? 33 : (e.deltaMode === 2 ? 600 : 1);
   const dy = clamp(e.deltaY * unit, -300, 300);
@@ -926,6 +932,8 @@ window.addEventListener('wheel', (e) => {
 
 window.addEventListener('keydown', (e) => {
   const code = e.code;
+  // 搜索框聚焦时，键盘输入全部交给输入框，不触发角色移动与游戏快捷键
+  if (document.activeElement === document.getElementById('searchInput')) return;
   if (state.mode === 'page') {
     if (code === 'Escape') { e.preventDefault(); closePage(); }
     return;
@@ -952,7 +960,17 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (state.mode !== 'play') return;
-  if (code === 'KeyE' || code === 'Enter' || code === 'Space') {
+  if (code === 'Enter' || code === 'NumpadEnter') {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      state.keys.clear();
+      state.targetPos = null;
+      state.autoInteractId = null;
+      ui.focusSearch();
+    }
+    return;
+  }
+  if (code === 'KeyE' || code === 'Space') {
     const inter = state.nearbyId ? interById[state.nearbyId] : null;
     if (inter) triggerInteract(inter);
     return;

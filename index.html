@@ -104,8 +104,28 @@
         <div class="map-caption"><span id="mapHint">起始广场 · 中央水晶</span></div>
       </section>
 
-      <!-- 系统日志 -->
-      <section class="hud-log" id="hudLog" aria-live="polite"></section>
+      <!-- 系统聊天框 + 搜索 -->
+      <section class="hud-log" id="hudLog" aria-label="系统消息与搜索">
+        <div class="chat-panel">
+          <div class="chat-body" id="chatBody" aria-live="polite"></div>
+          <div class="chat-inputbar">
+            <div class="engine-wrap">
+              <button class="engine-btn" id="engineBtn" type="button" title="选择搜索引擎" aria-haspopup="listbox" aria-expanded="false" data-engine="bing">
+                <i class="engine-dot"></i><span id="engineLabel">BING</span><i class="engine-caret"></i>
+              </button>
+              <div class="engine-menu hidden" id="engineMenu" role="listbox" aria-label="搜索引擎">
+                <button type="button" class="engine-opt is-active" data-engine="bing" role="option">Bing</button>
+                <button type="button" class="engine-opt" data-engine="google" role="option">Google</button>
+                <button type="button" class="engine-opt" data-engine="yandex" role="option">Yandex</button>
+              </div>
+            </div>
+            <input id="searchInput" class="search-input" type="search" autocomplete="off" spellcheck="false" placeholder="按 Enter 聚焦搜索…" aria-label="搜索关键词" />
+            <button class="send-btn" id="sendBtn" type="button" title="发送搜索" aria-label="发送搜索">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h13M11.5 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
 
       <!-- 交互提示 -->
       <div class="hud-prompt" id="hudPrompt">

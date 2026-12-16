@@ -26,6 +26,11 @@ export function icon(name, cls = '') {
 }
 
 const MAP = { size: 380, c: 190, scale: 142 / 31.6 };
+export const SEARCH_ENGINES = {
+  bing: { label: 'Bing', tag: 'BING', url: 'https://www.bing.com/search?q=' },
+  google: { label: 'Google', tag: 'GOOGLE', url: 'https://www.google.com/search?q=' },
+  yandex: { label: 'Yandex', tag: 'YANDEX', url: 'https://yandex.com/search/?text=' },
+};
 
 export class GameUI {
   constructor(cb) {
@@ -40,6 +45,7 @@ export class GameUI {
     this.hoverId = null;
     this.menuOpen = false;
     this.teleportOpen = false;
+    this.searchEngine = 'bing';
     this._buildCompass();
     this._buildLabels();
     this._buildMenu();
@@ -76,6 +82,138 @@ export class GameUI {
       const wz = (py - MAP.c) / MAP.scale;
       if (Math.hypot(wx, wz) < 30.5 && this.cb.onMinimapClick) this.cb.onMinimapClick(wx, wz);
     });
+    this._bindSearch();
+  }
+
+  // ---------------- chat search ----------------
+  _bindSearch() {
+    const $ = (id) => document.getElementById(id);
+    this._searchPanel = $('hudLog');
+    this._searchInput = $('searchInput');
+    this._engineBtn = $('engineBtn');
+    this._engineMenu = $('engineMenu');
+    this._engineLabel = $('engineLabel');
+    const input = this._searchInput;
+    const btn = this._engineBtn;
+    const menu = this._engineMenu;
+    const panel = this._searchPanel;
+    const sendBtn = $('sendBtn');
+    let saved = 'bing';
+    try {
+      const v = localStorage.getItem('aincrad:engine');
+      if (v && SEARCH_ENGINES[v]) saved = v;
+    } catch (e) { /* ignore */ }
+    this.searchEngine = saved;
+    this._applySearchEngine(false);
+    this._setSearchPlaceholder();
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menu.classList.contains('hidden');
+      if (open) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        this._closeEngineMenu();
+      }
+    });
+    menu.querySelectorAll('.engine-opt').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.searchEngine = b.dataset.engine;
+        this._applySearchEngine(true);
+      });
+    });
+    input.addEventListener('focus', () => {
+      this._setSearchPlaceholder();
+      panel.classList.add('is-typing');
+      if (this.cb.onSearchFocus) this.cb.onSearchFocus();
+    });
+    input.addEventListener('blur', () => {
+      this._setSearchPlaceholder();
+      panel.classList.remove('is-typing');
+      this._closeEngineMenu();
+    });
+    input.addEventListener('input', () => input.classList.remove('is-shake'));
+    const submitSearch = () => {
+      const q = input.value.trim();
+      if (!q) {
+        input.classList.remove('is-shake');
+        void input.offsetWidth;
+        input.classList.add('is-shake');
+        input.focus();
+        return;
+      }
+      const eng = SEARCH_ENGINES[this.searchEngine] || SEARCH_ENGINES.bing;
+      const url = eng.url + encodeURIComponent(q);
+      if (this.cb.onSearch) this.cb.onSearch(url, q, this.searchEngine);
+      else window.location.href = url;
+    };
+    if (sendBtn) {
+      sendBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        submitSearch();
+      });
+    }
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        submitSearch();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        input.blur();
+      }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!panel.contains(e.target)) {
+        this._closeEngineMenu();
+        if (document.activeElement === input) input.blur();
+      } else if (!btn.contains(e.target) && !menu.contains(e.target)) {
+        this._closeEngineMenu();
+      }
+    });
+  }
+  _closeEngineMenu() {
+    if (this._engineMenu) this._engineMenu.classList.add('hidden');
+    if (this._engineBtn) this._engineBtn.setAttribute('aria-expanded', 'false');
+  }
+  _applySearchEngine(focus = false) {
+    const key = SEARCH_ENGINES[this.searchEngine] ? this.searchEngine : 'bing';
+    const eng = SEARCH_ENGINES[key];
+    this.searchEngine = key;
+    if (!this._engineBtn) return;
+    this._engineBtn.dataset.engine = key;
+    this._engineLabel.textContent = eng.tag;
+    this._engineBtn.title = `搜索引擎：${eng.label}（点击切换）`;
+    this._engineMenu.querySelectorAll('.engine-opt').forEach((b) => {
+      const on = b.dataset.engine === key;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    try { localStorage.setItem('aincrad:engine', key); } catch (e) { /* ignore */ }
+    if (focus) {
+      this._closeEngineMenu();
+      this._searchInput.focus();
+    }
+  }
+  _setSearchPlaceholder() {
+    if (!this._searchInput) return;
+    this._searchInput.placeholder = document.activeElement === this._searchInput ? '输入关键词，再按 Enter 搜索…' : '按 Enter 聚焦搜索…';
+  }
+  focusSearch() {
+    if (!this._searchInput) return;
+    this._closeEngineMenu();
+    this._searchInput.focus();
+    if (this._searchInput.value) this._searchInput.select();
+  }
+  blurSearch() {
+    if (this._searchInput && document.activeElement === this._searchInput) this._searchInput.blur();
+    this._closeEngineMenu();
+  }
+  isSearchFocused() {
+    return !!this._searchInput && document.activeElement === this._searchInput;
   }
 
   // ---------------- compass ----------------
@@ -267,12 +405,14 @@ export class GameUI {
     if (el && el.textContent !== text) el.textContent = text;
   }
   pushLog(text, type = '') {
-    const wrap = document.getElementById('hudLog');
+    const wrap = document.getElementById('chatBody');
+    if (!wrap) return;
     const line = document.createElement('div');
     line.className = 'log-line ' + type;
     line.innerHTML = `<b>SYS //</b><span>${text}</span>`;
     wrap.appendChild(line);
-    while (wrap.children.length > 4) wrap.removeChild(wrap.firstChild);
+    while (wrap.children.length > 40) wrap.removeChild(wrap.firstChild);
+    wrap.scrollTop = wrap.scrollHeight;
   }
   toast(text, type = '') {
     const stack = document.getElementById('toastStack');
