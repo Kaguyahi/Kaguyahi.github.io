@@ -30,6 +30,12 @@ const hasTextSelection = () => {
   const sel = window.getSelection && window.getSelection();
   return !!(sel && !sel.isCollapsed && sel.toString().trim());
 };
+const shadeHex = (hex, f) => {
+  let h = String(hex || '#0b7fa0').replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h, 16) || 0;
+  return `rgb(${Math.round(((n >> 16) & 255) * f)}, ${Math.round(((n >> 8) & 255) * f)}, ${Math.round((n & 255) * f)})`;
+};
 export const SEARCH_ENGINES = {
   bing: { label: 'Bing', tag: 'BING', url: 'https://www.bing.com/search?q=' },
   google: { label: 'Google', tag: 'GOOGLE', url: 'https://www.google.com/search?q=' },
@@ -50,6 +56,7 @@ export class GameUI {
     this.menuOpen = false;
     this.teleportOpen = false;
     this.searchEngine = 'bing';
+    this.theme = 'dark';
     this._buildCompass();
     this._buildLabels();
     this._buildMenu();
@@ -87,6 +94,37 @@ export class GameUI {
       if (Math.hypot(wx, wz) < 30.5 && this.cb.onMinimapClick) this.cb.onMinimapClick(wx, wz);
     });
     this._bindSearch();
+    this._bindSettings();
+  }
+
+  // ---------------- theme / settings ----------------
+  _bindSettings() {
+    let saved = null;
+    try { saved = localStorage.getItem('aincrad:theme'); } catch (e) { /* ignore */ }
+    const initial = (document.documentElement.dataset.theme === 'light' || saved === 'light') ? 'light' : 'dark';
+    document.querySelectorAll('.theme-option').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (hasTextSelection()) return;
+        this.setTheme(b.dataset.themeOption);
+      });
+    });
+    this.setTheme(initial, false);
+  }
+  setTheme(theme, persist = true) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    const changed = this.theme !== t;
+    this.theme = t;
+    document.documentElement.dataset.theme = t;
+    if (persist) {
+      try { localStorage.setItem('aincrad:theme', t); } catch (e) { /* ignore */ }
+    }
+    document.querySelectorAll('.theme-option').forEach((b) => {
+      const on = b.dataset.themeOption === t;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (changed && this._mapCanvas) this._buildMapStatic();
+    if (changed && this.cb.onThemeChange) this.cb.onThemeChange(t);
   }
 
   // ---------------- chat search ----------------
@@ -283,11 +321,14 @@ export class GameUI {
     tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
     const grid = document.getElementById('menuGrid');
     const panel = document.getElementById('playlistPanel');
+    const settingsPanel = document.getElementById('settingsPanel');
     const head = document.querySelector('.menu-main-head');
     const isPlaylist = tab === 'playlist';
-    grid.style.display = isPlaylist ? 'none' : '';
+    const isSettings = tab === 'settings';
+    grid.style.display = (isPlaylist || isSettings) ? 'none' : '';
     head.style.display = isPlaylist ? 'none' : '';
     panel.classList.toggle('hidden', !isPlaylist);
+    settingsPanel.classList.toggle('hidden', !isSettings);
     if (isPlaylist) {
       // 懒加载：首次切到歌单时才插入 src，避免打开/刷新页面即请求并播放
       const frame = panel.querySelector('#playlistFrame');
@@ -295,6 +336,10 @@ export class GameUI {
       const h3 = head.querySelector('h3');
       h3.innerHTML = '歌单 <small>NOW PLAYING</small>';
       head.querySelector('span').textContent = '网易云音乐 · 外链播放器';
+    } else if (isSettings) {
+      const h3 = head.querySelector('h3');
+      h3.innerHTML = '系统设置 <small>SETTINGS</small>';
+      head.querySelector('span').textContent = '外观与偏好';
     } else {
       const h3 = head.querySelector('h3');
       h3.innerHTML = '快速传送 <small>SELECT DESTINATION</small>';
@@ -495,55 +540,81 @@ export class GameUI {
 
   // ---------------- minimap ----------------
   _buildMapStatic() {
+    const light = this.theme === 'light';
+    const P = light ? {
+      bg0: '#ffffff', bg1: '#edf5fc', bg2: '#d9e9f5',
+      grid: 'rgba(24,96,128,0.12)',
+      land0: 'rgba(206,230,206,0.9)', land1: 'rgba(178,214,198,0.88)', land2: 'rgba(152,198,186,0.78)',
+      landStroke: 'rgba(44,120,130,0.5)', landOuter: 'rgba(168,126,48,0.24)',
+      grassPrefix: 'rgba(64,128,86', grassA0: 0.05, grassA1: 0.11,
+      stream: 'rgba(50,156,196,0.6)', pond: 'rgba(80,178,214,0.74)', pondStroke: 'rgba(30,120,160,0.55)',
+      path: 'rgba(122,102,74,0.32)', plaza: 'rgba(202,182,150,0.42)', plazaStroke: 'rgba(156,108,38,0.55)',
+      road: 'rgba(122,102,74,0.28)', roadLine: 'rgba(44,72,92,0.42)', spoke: 'rgba(122,102,74,0.24)',
+      crystalFill: '#0b86ad', crystalGlow: 'rgba(11,134,173,0.65)',
+      diamondFill: 'rgba(255,255,255,0.92)', sakura: 'rgba(214,112,146,0.78)',
+      tick: 'rgba(24,104,136,0.42)', shadowBlur: 4,
+    } : {
+      bg0: '#0c2238', bg1: '#081627', bg2: '#040c18',
+      grid: 'rgba(111,227,255,0.08)',
+      land0: 'rgba(64,104,86,0.85)', land1: 'rgba(40,76,74,0.82)', land2: 'rgba(24,50,58,0.5)',
+      landStroke: 'rgba(140,220,230,0.4)', landOuter: 'rgba(232,196,122,0.18)',
+      grassPrefix: 'rgba(160,220,180', grassA0: 0.05, grassA1: 0.13,
+      stream: 'rgba(100,215,245,0.55)', pond: 'rgba(56,168,210,0.75)', pondStroke: 'rgba(160,235,255,0.55)',
+      path: 'rgba(236,224,200,0.3)', plaza: 'rgba(212,196,168,0.3)', plazaStroke: 'rgba(232,196,122,0.5)',
+      road: 'rgba(236,224,200,0.26)', roadLine: 'rgba(12,24,38,0.55)', spoke: 'rgba(236,224,200,0.2)',
+      crystalFill: 'rgba(111,227,255,0.9)', crystalGlow: '#6fe3ff',
+      diamondFill: 'rgba(6,16,30,0.9)', sakura: 'rgba(255,170,200,0.75)',
+      tick: 'rgba(111,227,255,0.4)', shadowBlur: 8,
+    };
     const c = document.createElement('canvas');
     c.width = MAP.size; c.height = MAP.size;
     const x = c.getContext('2d');
     const C = MAP.c, S = MAP.scale;
     // background
     const bg = x.createRadialGradient(C, C, 20, C, C, 190);
-    bg.addColorStop(0, '#0c2238'); bg.addColorStop(0.7, '#081627'); bg.addColorStop(1, '#040c18');
+    bg.addColorStop(0, P.bg0); bg.addColorStop(0.7, P.bg1); bg.addColorStop(1, P.bg2);
     x.fillStyle = bg; x.beginPath(); x.arc(C, C, 190, 0, TAU); x.fill();
     // circular clip for map content
     x.save();
     x.beginPath(); x.arc(C, C, 180, 0, TAU); x.clip();
     // grid rings
-    x.strokeStyle = 'rgba(111,227,255,0.08)'; x.lineWidth = 1;
+    x.strokeStyle = P.grid; x.lineWidth = 1;
     for (const r of [60, 105, 150]) { x.beginPath(); x.arc(C, C, r, 0, TAU); x.stroke(); }
     x.beginPath(); x.moveTo(C, 4); x.lineTo(C, 376); x.moveTo(4, C); x.lineTo(376, C); x.stroke();
     // island landmass
     const R = 31.6 * S;
     const land = x.createRadialGradient(C - 20, C - 25, 10, C, C, R + 8);
-    land.addColorStop(0, 'rgba(64,104,86,0.85)'); land.addColorStop(0.72, 'rgba(40,76,74,0.82)'); land.addColorStop(1, 'rgba(24,50,58,0.5)');
+    land.addColorStop(0, P.land0); land.addColorStop(0.72, P.land1); land.addColorStop(1, P.land2);
     x.fillStyle = land; x.beginPath(); x.arc(C, C, R, 0, TAU); x.fill();
-    x.strokeStyle = 'rgba(140,220,230,0.4)'; x.lineWidth = 2; x.stroke();
-    x.strokeStyle = 'rgba(232,196,122,0.18)'; x.lineWidth = 5; x.beginPath(); x.arc(C, C, R + 4, 0, TAU); x.stroke();
+    x.strokeStyle = P.landStroke; x.lineWidth = 2; x.stroke();
+    x.strokeStyle = P.landOuter; x.lineWidth = 5; x.beginPath(); x.arc(C, C, R + 4, 0, TAU); x.stroke();
     // subtle grass dots
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (let i = 0; i < 90; i++) {
       const a = rnd() * TAU, rr = Math.sqrt(rnd()) * (R - 12);
-      x.fillStyle = `rgba(160,220,180,${0.05 + rnd() * 0.08})`;
+      x.fillStyle = `${P.grassPrefix},${(P.grassA0 + rnd() * (P.grassA1 - P.grassA0)).toFixed(3)})`;
       x.beginPath(); x.arc(C + Math.cos(a) * rr, C + Math.sin(a) * rr, 1.2 + rnd() * 1.6, 0, TAU); x.fill();
     }
     // stream and pond
     const px = (v) => C + v[0] * S, py = (v) => C + v[1] * S;
-    x.strokeStyle = 'rgba(100,215,245,0.55)'; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
+    x.strokeStyle = P.stream; x.lineWidth = 5; x.lineCap = 'round'; x.lineJoin = 'round';
     x.beginPath();
-    [[3.9, 24.6], [5.9, 25.9], [8.1, 26.55], [10.3, 26.95], [12.3, 27.3], [14.2, 27.68], [15.6, 28.35]].forEach((p, i) => i ? x.lineTo(px(p), py(p)) : x.moveTo(px(p), py(p)));
+    [[3.9, 24.6], [5.9, 25.9], [8.1, 26.55], [10.3, 26.95], [12.3, 27.3], [14.2, 27.68], [15.6, 28.35]].forEach((q, i) => i ? x.lineTo(px(q), py(q)) : x.moveTo(px(q), py(q)));
     x.stroke();
-    x.fillStyle = 'rgba(56,168,210,0.75)';
+    x.fillStyle = P.pond;
     x.beginPath(); x.ellipse(px([0, 24.05]), py([0, 24.05]), 4.5 * S, 2.55 * S, 0, 0, TAU); x.fill();
-    x.strokeStyle = 'rgba(160,235,255,0.55)'; x.lineWidth = 1.3; x.stroke();
+    x.strokeStyle = P.pondStroke; x.lineWidth = 1.3; x.stroke();
     // garden path
-    x.strokeStyle = 'rgba(236,224,200,0.3)'; x.lineWidth = 2 * S; x.beginPath(); x.moveTo(px([0, 12.8]), py([0, 12.8])); x.lineTo(px([0, 20.6]), py([0, 20.6])); x.stroke();
+    x.strokeStyle = P.path; x.lineWidth = 2 * S; x.beginPath(); x.moveTo(px([0, 12.8]), py([0, 12.8])); x.lineTo(px([0, 20.6]), py([0, 20.6])); x.stroke();
     // plaza
-    x.fillStyle = 'rgba(212,196,168,0.3)'; x.beginPath(); x.arc(C, C, 6.6 * S, 0, TAU); x.fill();
-    x.strokeStyle = 'rgba(232,196,122,0.5)'; x.lineWidth = 1.5; x.stroke();
+    x.fillStyle = P.plaza; x.beginPath(); x.arc(C, C, 6.6 * S, 0, TAU); x.fill();
+    x.strokeStyle = P.plazaStroke; x.lineWidth = 1.5; x.stroke();
     // ring road
-    x.strokeStyle = 'rgba(236,224,200,0.26)'; x.lineWidth = 2.6 * S; x.beginPath(); x.arc(C, C, 11.6 * S, 0, TAU); x.stroke();
-    x.strokeStyle = 'rgba(12,24,38,0.55)'; x.lineWidth = 1; x.beginPath(); x.arc(C, C, (11.6 - 1.3) * S, 0, TAU); x.stroke(); x.beginPath(); x.arc(C, C, (11.6 + 1.3) * S, 0, TAU); x.stroke();
+    x.strokeStyle = P.road; x.lineWidth = 2.6 * S; x.beginPath(); x.arc(C, C, 11.6 * S, 0, TAU); x.stroke();
+    x.strokeStyle = P.roadLine; x.lineWidth = 1; x.beginPath(); x.arc(C, C, (11.6 - 1.3) * S, 0, TAU); x.stroke(); x.beginPath(); x.arc(C, C, (11.6 + 1.3) * S, 0, TAU); x.stroke();
     // spokes
-    x.strokeStyle = 'rgba(236,224,200,0.2)'; x.lineWidth = 2.1 * S;
+    x.strokeStyle = P.spoke; x.lineWidth = 2.1 * S;
     for (const m of MODULES) {
       const a = (m.angle * Math.PI) / 180;
       x.beginPath();
@@ -553,30 +624,32 @@ export class GameUI {
     }
     // central crystal
     x.save(); x.translate(C, C); x.rotate(Math.PI / 4);
-    x.fillStyle = 'rgba(111,227,255,0.9)'; x.shadowColor = '#6fe3ff'; x.shadowBlur = 10; x.fillRect(-4.5, -4.5, 9, 9);
+    x.fillStyle = P.crystalFill; x.shadowColor = P.crystalGlow; x.shadowBlur = P.shadowBlur + 2; x.fillRect(-4.5, -4.5, 9, 9);
     x.restore();
     // buildings static diamonds
     for (const m of MODULES) {
       const p = this.pos[m.id];
       const bx = C + p.x * S, by = C + p.z * S;
+      const mc = light ? shadeHex(m.color, 0.56) : m.color;
       x.save(); x.translate(bx, by); x.rotate(Math.PI / 4);
-      x.fillStyle = 'rgba(6,16,30,0.9)';
+      x.fillStyle = P.diamondFill;
       x.fillRect(-8.5, -8.5, 17, 17);
-      x.strokeStyle = m.color; x.lineWidth = 2.6;
-      x.shadowColor = m.color; x.shadowBlur = 8;
+      x.strokeStyle = mc; x.lineWidth = 2.6;
+      x.shadowColor = light ? 'rgba(10,70,95,0.22)' : m.color; x.shadowBlur = P.shadowBlur;
       x.strokeRect(-8.5, -8.5, 17, 17);
       x.restore();
       x.save(); x.translate(bx, by);
-      x.fillStyle = m.color; x.font = '700 12px Rajdhani, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillStyle = light ? shadeHex(m.color, 0.5) : m.color; x.font = '700 12px Rajdhani, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(m.index, 0, 1);
       x.restore();
     }
     // sakura hints
+    x.fillStyle = P.sakura;
     for (const [sx, sz] of [[-5.9, 21.5], [5.7, 22.2], [-4.2, 27.3]]) {
-      x.fillStyle = 'rgba(255,170,200,0.75)'; x.beginPath(); x.arc(px([sx, sz]), py([sx, sz]), 3.6, 0, TAU); x.fill();
+      x.beginPath(); x.arc(px([sx, sz]), py([sx, sz]), 3.6, 0, TAU); x.fill();
     }
     // tick ring outside
-    x.strokeStyle = 'rgba(111,227,255,0.4)';
+    x.strokeStyle = P.tick;
     for (let i = 0; i < 72; i++) {
       const a = (i / 72) * TAU;
       const r0 = 174, r1 = i % 6 === 0 ? 184 : 179;
@@ -591,6 +664,7 @@ export class GameUI {
   drawMinimap(state) {
     const x = this._mapCtx;
     if (!x) return;
+    const light = this.theme === 'light';
     const C = MAP.c, S = MAP.scale;
     x.clearRect(0, 0, MAP.size, MAP.size);
     x.drawImage(this._mapStatic, 0, 0);
@@ -602,27 +676,28 @@ export class GameUI {
       const p = this.pos[hl];
       const bx = C + p.x * S, by = C + p.z * S;
       const pr = 15 + Math.sin(state.t * 4.5) * 3.5;
-      x.strokeStyle = this.byId[hl].color; x.lineWidth = 2; x.globalAlpha = 0.9;
+      const hc = light ? shadeHex(this.byId[hl].color, 0.58) : this.byId[hl].color;
+      x.strokeStyle = hc; x.lineWidth = 2; x.globalAlpha = 0.9;
       x.beginPath(); x.arc(bx, by, pr, 0, TAU); x.stroke();
       x.globalAlpha = 1;
       // line from player to building
       const ppx = C + state.x * S, ppy = C + state.z * S;
-      x.strokeStyle = this.byId[hl].color; x.globalAlpha = 0.35; x.lineWidth = 1.5; x.setLineDash([4, 5]);
+      x.strokeStyle = hc; x.globalAlpha = 0.35; x.lineWidth = 1.5; x.setLineDash([4, 5]);
       x.beginPath(); x.moveTo(ppx, ppy); x.lineTo(bx, by); x.stroke(); x.setLineDash([]);
       x.globalAlpha = 1;
     }
     // player marker
     const ppx = C + state.x * S, ppy = C + state.z * S;
     // pulsing ring
-    x.strokeStyle = 'rgba(111,227,255,0.65)'; x.lineWidth = 1.8;
+    x.strokeStyle = light ? 'rgba(12,110,142,0.65)' : 'rgba(111,227,255,0.65)'; x.lineWidth = 1.8;
     x.beginPath(); x.arc(ppx, ppy, 10 + Math.sin(state.t * 3.2) * 2.5, 0, TAU); x.stroke();
     const ang = Math.atan2(Math.cos(state.yaw), Math.sin(state.yaw)); // canvas angle for direction (sin yaw, cos yaw)
     x.save();
     x.translate(ppx, ppy); x.rotate(ang);
-    x.shadowColor = '#7fe9ff'; x.shadowBlur = 12;
-    x.fillStyle = '#eafcff';
+    x.shadowColor = light ? 'rgba(10,90,120,0.3)' : '#7fe9ff'; x.shadowBlur = 12;
+    x.fillStyle = light ? '#0d5e7a' : '#eafcff';
     x.beginPath(); x.moveTo(11, 0); x.lineTo(-6, -6.5); x.lineTo(-2.5, 0); x.lineTo(-6, 6.5); x.closePath(); x.fill();
-    x.strokeStyle = '#2b9fd0'; x.lineWidth = 1.4; x.stroke();
+    x.strokeStyle = light ? '#ffffff' : '#2b9fd0'; x.lineWidth = 1.4; x.stroke();
     x.restore();
     x.restore();
   }

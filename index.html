@@ -10,9 +10,11 @@
     // 仅在首次访问时展示 LINK START 开场；同一浏览器后续刷新直接进入地图。
     try {
       if (localStorage.getItem('aincrad:visited') === '1') document.documentElement.classList.add('skip-start');
-    } catch (e) { /* 隐私模式等场景下 localStorage 不可用，按首次访问处理 */ }
+      document.documentElement.dataset.theme = localStorage.getItem('aincrad:theme') === 'light' ? 'light' : 'dark';
+    } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   </script>
   <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/light-theme.css" />
   <script type="importmap">
     {
       "imports": {
@@ -294,6 +296,25 @@
                 <iframe id="playlistFrame" title="网易云音乐播放器" frameBorder="no" height="450" data-src="//music.163.com/outchain/player?type=0&id=18575013502&auto=0&height=450"></iframe>
               </div>
             </div>
+            <div class="settings-panel hidden" id="settingsPanel">
+              <div class="settings-block">
+                <div class="settings-label">
+                  <b>界面主题</b>
+                  <small>APPEARANCE · THEME</small>
+                </div>
+                <div class="theme-options" role="radiogroup" aria-label="界面主题">
+                  <button type="button" class="theme-option is-active" data-theme-option="dark" role="radio" aria-checked="true">
+                    <span class="theme-swatch swatch-dark"><i></i><i></i><i></i></span>
+                    <span class="theme-option-text"><b>深色主题</b><small>DARK · 深海蓝底</small></span>
+                  </button>
+                  <button type="button" class="theme-option" data-theme-option="light" role="radio" aria-checked="false">
+                    <span class="theme-swatch swatch-light"><i></i><i></i><i></i></span>
+                    <span class="theme-option-text"><b>浅色主题</b><small>LIGHT · 纱幕白底</small></span>
+                  </button>
+                </div>
+                <p class="settings-hint">主题切换立即生效，并自动记忆在本机浏览器中。</p>
+              </div>
+            </div>
           </main>
         </div>
         <footer class="menu-foot">
@@ -382,7 +403,6 @@
         </aside>
       </div>
       <div class="page-foot-hint">
-        <span><kbd>ESC</kbd> 或点击「返回城镇」回到艾恩葛朗特地图</span>
         <span>CURVED COCKPIT DISPLAY // 控制舱曲面屏组</span>
       </div>
     </div>
