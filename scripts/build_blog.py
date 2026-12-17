@@ -4,7 +4,8 @@
 Markdown 博客构建脚本
 =====================
 读取 content/posts/**/*.md（按类别分文件夹存放，带 YAML Front Matter），
-将其转换为 js/generated/articles.js，供静态站点直接使用。
+将其转换为 js/generated/articles.js（轻量索引，启动时加载）以及
+    js/generated/articles/<id>.js（单篇正文，进入阅读页时按需加载）。
 
 文章目录约定（分类由所在文件夹决定）：
     content/posts/技术笔记/*.md
@@ -20,6 +21,7 @@ GitHub Actions 会在每次 push 时自动执行本脚本并发布站点（见 .
 """
 from __future__ import annotations
 
+import hashlib
 import html as html_lib
 import json
 import math
@@ -31,7 +33,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS_DIR = ROOT / "content" / "posts"
-OUT_FILE = ROOT / "js" / "generated" / "articles.js"
+GENERATED_DIR = ROOT / "js" / "generated"
+INDEX_FILE = GENERATED_DIR / "articles.js"
+BODY_DIR = GENERATED_DIR / "articles"
 
 try:
     import markdown  # type: ignore
@@ -293,23 +297,52 @@ def main():
             a["featured"] = False
         a.pop("_source", None)
 
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    # ---- split output: lightweight index + one lazy-loaded body per article ----
+    GENERATED_DIR.mkdir(parents=True, exist_ok=True)
+    BODY_DIR.mkdir(parents=True, exist_ok=True)
     built_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    js = (
+    metadata = []
+    wanted_files = set()
+    for a in articles:
+        body_payload = {"id": a["id"], "html": a["html"], "toc": a["toc"]}
+        body_json = json.dumps(body_payload, ensure_ascii=False, indent=2)
+        rev = hashlib.sha1(body_json.encode("utf-8")).hexdigest()[:12]
+        body_file = BODY_DIR / f"{a['id']}.js"
+        body_js = (
+            "// AUTO-GENERATED ARTICLE BODY — 由 scripts/build_blog.py 自动生成\n"
+            f"// article: {a['id']} · build: {built_at}\n"
+            "export const ARTICLE_BODY = "
+            + body_json
+            + ";\n"
+        )
+        body_file.write_text(body_js, encoding="utf-8")
+        wanted_files.add(body_file.name)
+        meta_item = {k: v for k, v in a.items() if k not in ("html", "toc")}
+        meta_item["rev"] = rev
+        metadata.append(meta_item)
+
+    # remove stale body files for deleted / renamed articles
+    for old in BODY_DIR.glob("*.js"):
+        if old.name not in wanted_files:
+            old.unlink()
+
+    index_js = (
         "// ============================================================\n"
         "//  AUTO-GENERATED FILE — 由 scripts/build_blog.py 自动生成，请勿手动编辑\n"
-        "//  文章源文件：content/posts/*.md\n"
+        "//  轻量索引：仅元数据；正文位于 js/generated/articles/<id>.js，按需加载\n"
         f"//  构建时间：{built_at}\n"
         "// ============================================================\n"
         "export const ARTICLES = "
-        + json.dumps(articles, ensure_ascii=False, indent=2)
+        + json.dumps(metadata, ensure_ascii=False, indent=2)
         + ";\n\n"
         + "export const ARTICLES_BUILD_META = "
-        + json.dumps({"builtAt": built_at, "count": len(articles)}, ensure_ascii=False)
+        + json.dumps({"builtAt": built_at, "count": len(metadata)}, ensure_ascii=False)
         + ";\n"
     )
-    OUT_FILE.write_text(js, encoding="utf-8")
-    print(f"[build] 已生成 {OUT_FILE.relative_to(ROOT)}（{len(articles)} 篇文章）")
+    INDEX_FILE.write_text(index_js, encoding="utf-8")
+    body_bytes = sum((BODY_DIR / f"{a['id']}.js").stat().st_size for a in articles)
+    print(f"[build] 已生成 {INDEX_FILE.relative_to(ROOT)}（索引 {len(metadata)} 篇，{INDEX_FILE.stat().st_size} 字节）")
+    print(f"[build] 已生成 {BODY_DIR.relative_to(ROOT)}/（{len(metadata)} 个正文文件，共 {body_bytes} 字节，按阅读页按需加载）")
     for a in articles:
         flag = " [置顶]" if a.get("featured") else ""
         print(f"  - {a['date']}  {a['title']}  ({a['category']} · {a['read']} 分钟 · {len(a['toc'])} 节){flag}")

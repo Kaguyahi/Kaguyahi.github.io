@@ -7,6 +7,51 @@ import { ARTICLES } from './generated/articles.js';
 
 export { ARTICLES };
 
+// ------------------------------------------------------------------
+//  按需加载文章正文
+//  · 启动时只加载 ARTICLES 元数据索引；
+//  · 进入阅读页时再动态 import 对应正文模块，且带正文哈希做缓存失效；
+//  · 结果按 id 缓存在内存中，返回/前进/上下篇切换不会重复加载。
+// ------------------------------------------------------------------
+const bodyCache = new Map(); // id -> { status: 'loading'|'ready', promise?, data? }
+
+function articleBodyUrl(meta) {
+  const path = `./generated/articles/${encodeURIComponent(meta.id)}.js`;
+  return meta.rev ? `${path}?v=${encodeURIComponent(meta.rev)}` : path;
+}
+
+export function peekArticleBody(id) {
+  const hit = bodyCache.get(id);
+  return hit && hit.status === 'ready' ? hit.data : null;
+}
+
+export function loadArticleBody(id) {
+  const hit = bodyCache.get(id);
+  if (hit) {
+    if (hit.status === 'ready') return Promise.resolve(hit.data);
+    return hit.promise;
+  }
+  const meta = ARTICLES.find((a) => a.id === id);
+  if (!meta) return Promise.reject(new Error(`未知文章：${id}`));
+  const entry = { status: 'loading', promise: null };
+  entry.promise = import(articleBodyUrl(meta))
+    .then((mod) => {
+      const body = mod && mod.ARTICLE_BODY;
+      if (!body || typeof body.html !== 'string' || !Array.isArray(body.toc)) {
+        throw new Error(`文章正文格式无效：${id}`);
+      }
+      entry.status = 'ready';
+      entry.data = body;
+      return body;
+    })
+    .catch((err) => {
+      bodyCache.delete(id);
+      throw err;
+    });
+  bodyCache.set(id, entry);
+  return entry.promise;
+}
+
 export const PAGE_META = {
   articles: {
     title: '文章', en: 'ARTICLES', color: '#b9a4ff', icon: 'book',

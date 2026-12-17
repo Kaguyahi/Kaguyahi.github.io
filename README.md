@@ -9,7 +9,7 @@
 - 双主题：默认深色（深海蓝底）与浅色（纱幕半透明白底 + 黑字），可在主菜单「系统设置」中切换，选择会自动保存在本机浏览器
 - 二级页面：文章、归档、关于、标签、友链，半透明玻璃 + 控制舱曲面屏造型，背景保持实时地图
 - 三级页面：文章阅读页（左：文章分类 / 中：Markdown 正文 / 右：自动生成的章节目录 + 阅读进度）
-- Markdown 管线：`content/posts/<分类>/*.md` → `python scripts/build_blog.py` → `js/generated/articles.js`
+- Markdown 管线：`content/posts/<分类>/*.md` → `python scripts/build_blog.py` → `js/generated/articles.js`（轻量索引）+ `js/generated/articles/<id>.js`（单篇正文，进入阅读页时按需加载）
 - GitHub Actions：每次 `git push` 自动构建并发布到 GitHub Pages
 
 ---
@@ -25,7 +25,8 @@
 │  ├─ config.js                # 建筑与传送门链接配置
 │  ├─ pages.js                 # 二级页面 + 三级阅读页渲染与交互
 │  ├─ pages-data.js            # 分类 / 标签 / 关于 / 友链等静态数据
-│  ├─ generated/articles.js    # 【自动生成】Markdown 文章数据（勿手改）
+│  ├─ generated/articles.js    # 【自动生成】文章索引（元数据，勿手改）
+│  ├─ generated/articles/      # 【自动生成】每篇文章正文，阅读时按需加载（勿手改）
 │  ├─ character.js / world.js / buildings/ / ...   # 3D 场景与角色
 ├─ content/posts/              # ★ 你的 Markdown 文章（按分类分文件夹存放）
 │  ├─ 技术笔记/*.md
@@ -52,7 +53,7 @@
 # 1. 安装 Markdown 构建依赖
 pip install -r requirements.txt
 
-# 2. 把 content/posts/<分类>/*.md 构建为 js/generated/articles.js
+# 2. 把 content/posts/<分类>/*.md 构建为文章索引 + 单篇正文模块
 python scripts/build_blog.py
 
 # 3. 启动静态服务器
@@ -199,15 +200,15 @@ git push -u origin main
 之后每次执行 `git push`（例如新增 / 修改 `content/posts/` 里的 `.md` 文件），GitHub 会自动：
 
 1. 安装 `requirements.txt` 里的 Python 依赖；
-2. 运行 `python scripts/build_blog.py`，递归读取 `content/posts/**/*.md`，把 Markdown 转成 HTML 与章节目录；
+2. 运行 `python scripts/build_blog.py`，递归读取 `content/posts/**/*.md`，生成轻量文章索引与按篇拆分的正文模块；
 3. 把 `index.html`、`css/`、`js/`、`vendor/`、`assets/` 组装进 `_site/`；
 4. 发布到 `https://<你的用户名>.github.io/`（仓库名为 `<你的用户名>.github.io` 时）。
 
 ### 备选：不启用 Actions，直接用分支发布
 
-仓库里已经提交了构建产物 `js/generated/articles.js`，因此也可以在 **Settings → Pages** 中选择 **Deploy from a branch → main → /(root)** 直接上线。
+仓库里已经提交了构建产物 `js/generated/articles.js` 与 `js/generated/articles/` 正文模块，因此也可以在 **Settings → Pages** 中选择 **Deploy from a branch → main → /(root)** 直接上线。
 
-这种方式上传新文章后需要先在本地执行 `python scripts/build_blog.py`，再一起提交 `js/generated/articles.js`。
+这种方式上传新文章后需要先在本地执行 `python scripts/build_blog.py`，再一起提交文章索引与 `js/generated/articles/` 中对应的正文文件。
 
 ### 自定义域名（可选）
 
@@ -281,6 +282,12 @@ export const LINKS = {
 
 ---
 
+### 文章正文按需加载
+
+首页启动时只加载 `js/generated/articles.js` 中的文章索引（标题、日期、分类、标签、摘要等元数据）；进入 `#/articles/<id>` 阅读页时，才动态 `import` 对应正文模块 `js/generated/articles/<id>.js`。加载期间阅读页会显示加载状态，失败时可点击「重新加载」重试；正文在本次会话内缓存，上下篇切换、返回列表再进入不会重复下载。正文模块 URL 带 `rev`（正文内容哈希）用于部署后的缓存失效。
+
+---
+
 ## 七、常见问题
 
 **Q：构建时报错 `No module named 'markdown'`？**
@@ -302,7 +309,7 @@ export const LINKS = {
 这是有意设计：文章（列表）、标签、关于、友链去掉了右侧边栏，但左栏 1/4、中栏 1/2 的宽度保持不变，右侧 1/4 留给实时地图作为「舷窗」；文章阅读页仍使用完整三栏（左分类 / 中正文 / 右章节目录）。
 
 **Q：能不能不用 Python，直接用 Node 构建？**
-当前构建脚本只依赖 Python 与 `Markdown` 库；GitHub Actions 的 `ubuntu-latest` 镜像自带 Python。若你更习惯 Node，可把 `scripts/build_blog.py` 替换为 `marked` 等方案，保持输出 `js/generated/articles.js` 的字段结构（`id/title/date/category/tags/excerpt/read/icon/featured/html/toc`）即可。
+当前构建脚本只依赖 Python 与 `Markdown` 库；GitHub Actions 的 `ubuntu-latest` 镜像自带 Python。若你更习惯 Node，可把 `scripts/build_blog.py` 替换为 `marked` 等方案，保持两部分输出：索引 `js/generated/articles.js`（`id/title/date/category/tags/excerpt/read/icon/featured/rev`）与单篇正文 `js/generated/articles/<id>.js`（`ARTICLE_BODY = { id, html, toc }`）。
 
 ---
 

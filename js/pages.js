@@ -2,6 +2,7 @@ import {
   PAGE_META, ARTICLE_CATEGORIES, ARTICLES, ABOUT, TAG_GROUPS, TAG_DESC,
   FRIEND_GROUPS, FRIENDS, FRIEND_APPLY,
   getCategoryMeta, getTagMeta, getAllTags, formatDateCN,
+  loadArticleBody, peekArticleBody,
 } from './pages-data.js';
 import { icon } from './ui.js';
 
@@ -64,6 +65,10 @@ export class PagesUI {
     this._spyRaf = 0;
     this.articleCat = '全部';
     this.currentArticleId = null;
+    this.readerArticle = null;
+    this.readerState = 'idle';
+    this.readerError = null;
+    this._readerToken = 0;
     this.listCategoryBeforeRead = '全部';
     this.pendingArticleCat = null;
     this.archiveYear = 'all';
@@ -137,12 +142,18 @@ export class PagesUI {
     return ARTICLES.find((a) => a.id === id) || null;
   }
   // 三级页面：文章阅读（左分类 / 中正文 / 右章节目录 三列）
+  // 正文按需加载：先打开阅读页骨架，再异步 import 当前文章正文。
   openArticle(id) {
     const article = this.findArticle(id);
     if (!article) return false;
     const cc = getCategoryMeta(article.category);
     this.current = 'reading';
     this.currentArticleId = id;
+    const token = ++this._readerToken;
+    const cached = peekArticleBody(id);
+    this.readerArticle = cached ? { ...article, ...cached } : null;
+    this.readerState = cached ? 'ready' : 'loading';
+    this.readerError = null;
     const ov = this.overlay;
     ov.style.setProperty('--pc', cc.color);
     ov.dataset.page = 'reading';
@@ -156,12 +167,35 @@ export class PagesUI {
     void ov.offsetWidth;
     ov.classList.add('is-open');
     this._tickClock();
+    if (!cached) this._fetchArticle(article, token);
     return true;
+  }
+
+  async _fetchArticle(meta, token) {
+    try {
+      const body = await loadArticleBody(meta.id);
+      if (token !== this._readerToken || this.current !== 'reading' || this.currentArticleId !== meta.id) return;
+      this.readerArticle = { ...meta, ...body };
+      this.readerState = 'ready';
+      this.readerError = null;
+      this._render();
+      this._scrollTopAll();
+    } catch (err) {
+      if (token !== this._readerToken || this.current !== 'reading' || this.currentArticleId !== meta.id) return;
+      this.readerState = 'error';
+      this.readerError = err;
+      this._render();
+      if (this.cb.onToast) this.cb.onToast('文章正文加载失败，请检查网络后重试', 'warn');
+    }
   }
 
   close() {
     this.current = null;
     this.currentArticleId = null;
+    this.readerArticle = null;
+    this.readerState = 'idle';
+    this.readerError = null;
+    this._readerToken++;
     this._spyRaf = 0;
     this.el.center.onscroll = null;
     this.overlay.classList.remove('is-open');
@@ -332,27 +366,67 @@ export class PagesUI {
   //  Page: 文章阅读（三级页面）
   // ============================================================
   _renderReader() {
-    const article = this.findArticle(this.currentArticleId);
-    if (!article) return;
-    const cc = getCategoryMeta(article.category);
-    const idx = ARTICLES.indexOf(article);
+    const meta = this.findArticle(this.currentArticleId);
+    if (!meta) return;
+    const cc = getCategoryMeta(meta.category);
+    const idx = ARTICLES.indexOf(meta);
     const older = ARTICLES[idx + 1] || null;
     const newer = ARTICLES[idx - 1] || null;
-    const toc = article.toc || [];
+    const state = this.readerState;
+    const article = this.readerArticle;
+    const toc = (article && article.toc) || [];
+    const stateLabel = state === 'loading' ? ' · 加载中' : state === 'error' ? ' · 加载失败' : '';
 
     this._setHead(
       { en: 'CATEGORIES', title: '文章分类' },
-      { en: 'READING', title: '文章阅读', meta: `${formatDateCN(article.date)} · ${article.read} 分钟` },
+      { en: 'READING', title: '文章阅读', meta: `${formatDateCN(meta.date)} · ${meta.read} 分钟${stateLabel}` },
       { en: 'CHAPTERS', title: '章节目录' },
     );
-    this._setFoot(`阅读模式 · ${article.category}`, `共 ${toc.length} 节`);
+    this._setFoot(`阅读模式 · ${meta.category}`, state === 'ready' ? `共 ${toc.length} 节` : state === 'loading' ? '正在载入正文…' : '加载失败');
 
     // left：与二级文章列表页完全一致的分类栏；点击分类回到对应列表
     this.el.left.innerHTML = `
       <div class="side-intro">文章分类与列表页一致。点击任意分类即可返回文章列表，并只查看该分类下的文章。</div>
-      ${this._articleCatsHtml(article.category, 'reader-cat')}
+      ${this._articleCatsHtml(meta.category, 'reader-cat')}
       ${this._articleStatsHtml()}
-      <div class="side-note"><b>READING // 阅读模式</b>当前正在阅读：<b style="display:inline;color:var(--pc)">${esc(article.title)}</b>。按 ESC 可随时返回城镇地图。</div>`;
+      <div class="side-note"><b>READING // 阅读模式</b>当前正在阅读：<b style="display:inline;color:var(--pc)">${esc(meta.title)}</b>。按 ESC 可随时返回城镇地图。</div>`;
+
+    if (state !== 'ready' || !article) {
+      const error = state === 'error';
+      const body = error
+        ? `<div class="reader-load-error">
+            <b>文章正文暂时无法加载</b>
+            <p>可能是网络波动，或构建文件暂时不可用。请重试，或返回文章列表。</p>
+            <div class="reader-actions">
+              <button class="article-open reader-retry-btn" data-action="reader-retry">重新加载</button>
+              <button class="article-open reader-back-btn" data-action="reader-back">← 返回文章列表</button>
+            </div>
+          </div>`
+        : `<div class="reader-loading">
+            <span class="reader-spinner" aria-hidden="true"></span>
+            <b>正在加载文章正文</b>
+            <small>ARTICLE BODY · LOADING</small>
+          </div>
+          <div class="reader-actions">
+            <button class="article-open reader-back-btn" data-action="reader-back">← 返回文章列表</button>
+          </div>`;
+      this.el.center.innerHTML = `
+        <article class="reader" id="article-${esc(meta.id)}" style="--cc:${cc.color}">
+          <h1 class="reader-title">${esc(meta.title)}</h1>
+          <div class="reader-meta">
+            <span class="meta-date">${formatDateCN(meta.date)}</span>
+            <span class="chip" style="--cc:${cc.color}"><i></i>${esc(meta.category)}</span>
+            <span class="meta-read">${meta.read} 分钟阅读</span>
+            <span class="meta-read">${error ? '正文加载失败' : '正文加载中'}</span>
+          </div>
+          ${body}
+        </article>`;
+      this.el.right.innerHTML = `
+        <div class="toc-intro"><span>本文目录</span><em>CHAPTERS · ${error ? '—' : '…'}</em></div>
+        <div class="empty-hint">${error ? '正文加载失败，暂无法生成目录' : '正文加载完成后自动生成章节目录'}</div>`;
+      this._spyRun = null;
+      return;
+    }
 
     // center：文章正文（Markdown 已构建为 HTML）
     const tagsHtml = article.tags && article.tags.length
@@ -842,6 +916,18 @@ export class PagesUI {
         const id = btn.dataset.id;
         if (this.cb.onOpenArticle) this.cb.onOpenArticle(id);
         else this.openArticle(id);
+        break;
+      }
+      case 'reader-retry': {
+        sound();
+        const meta = this.findArticle(this.currentArticleId);
+        if (!meta || this.readerState === 'loading') break;
+        this.readerArticle = null;
+        this.readerState = 'loading';
+        this.readerError = null;
+        const token = ++this._readerToken;
+        this._render();
+        this._fetchArticle(meta, token);
         break;
       }
       case 'reader-back': {
