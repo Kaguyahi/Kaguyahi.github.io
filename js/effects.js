@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TAU, mulberry32 } from './utils.js';
 
 // ============================================================
@@ -239,8 +240,20 @@ export function createMarkers(scene, tex, interactables) {
   const group = new THREE.Group();
   scene.add(group);
   const markers = [];
-  const ringGeo = new THREE.RingGeometry(0.78, 0.94, 40);
-  const tickGeo = new THREE.PlaneGeometry(0.16, 0.42);
+  // one merged geometry for each entry ring + its 4 ticks (shared by all markers, -18 draw calls)
+  const ringBase = new THREE.RingGeometry(0.78, 0.94, 40);
+  ringBase.rotateX(-Math.PI / 2);
+  const rgParts = [ringBase];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * TAU;
+    const tk = new THREE.PlaneGeometry(0.16, 0.42);
+    tk.rotateX(-Math.PI / 2);
+    tk.rotateY(-a);
+    tk.translate(Math.cos(a) * 1.22, 0.005, Math.sin(a) * 1.22);
+    rgParts.push(tk);
+  }
+  const rgGeo = mergeGeometries(rgParts, false);
+  rgParts.forEach((g) => g.dispose());
   for (const it of interactables) {
     const col = new THREE.Color(it.mod.color);
     const g = new THREE.Group();
@@ -268,19 +281,8 @@ export function createMarkers(scene, tex, interactables) {
     const rg = new THREE.Group();
     rg.position.set(it.entryPos.x, 0.1, it.entryPos.z);
     const rgMat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-    const r1 = new THREE.Mesh(ringGeo, rgMat);
-    r1.rotation.x = -Math.PI / 2;
+    const r1 = new THREE.Mesh(rgGeo, rgMat);
     rg.add(r1);
-    const ticks = [];
-    for (let i = 0; i < 4; i++) {
-      const tk = new THREE.Mesh(tickGeo, rgMat);
-      const a = (i / 4) * TAU;
-      tk.rotation.x = -Math.PI / 2;
-      tk.rotation.z = -a;
-      tk.position.set(Math.cos(a) * 1.22, 0.005, Math.sin(a) * 1.22);
-      rg.add(tk);
-      ticks.push(tk);
-    }
     group.add(rg);
 
     markers.push({ id: it.mod.id, g, octa, ring, ring2, glow, rg, rgMat, base: it.markerPos.clone(), phase: markers.length * 1.13, active: 0, hit });
@@ -302,7 +304,7 @@ export function createMarkers(scene, tex, interactables) {
         const sc = 1 + a * 0.28;
         m.g.scale.setScalar(sc);
         m.glow.material.opacity = 0.55 + a * 0.35 + Math.sin(t * 2.2 + m.phase) * 0.08;
-        m.rg.children[0].rotation.z = t * 0.35;
+        m.rg.children[0].rotation.y = t * 0.35;
         m.rgMat.opacity = 0.2 + a * 0.55 + Math.sin(t * 2.4 + m.phase) * 0.05;
         const rs = 1 + a * 0.12 + Math.sin(t * 2.0 + m.phase) * 0.03;
         m.rg.scale.setScalar(rs);

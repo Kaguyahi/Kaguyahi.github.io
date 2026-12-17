@@ -3,6 +3,7 @@ import {
   TAU, addMesh, box, cyl, cone, sphere, torus, grp, addWindow, gableRoof, coneRoof, mulberry32,
 } from '../utils.js';
 import { glowSprite, banner, woodDoor, lampPost, pottedBush, barrel } from './kit.js';
+import { getVegetationAssets, makeIvyCards } from '../vegetation.js';
 
 // 关于 ——「旅人之家」：都铎式小屋 + 缓缓转动的风车
 export function buildAbout(M, tex, mod, ctx) {
@@ -103,13 +104,13 @@ export function buildAbout(M, tex, mod, ctx) {
   for (const s of [-1, 1]) cyl(g, M.stone, 0.12, 0.15, 0.34, 8, 0.55 + s * 0.18, 8.82, -0.75);
   fx.smoke.push({ x: 0.55, y: 9.0, z: -0.75, scale: 0.85, rate: 0.85, rise: 2.6 });
 
-  // ivy patches
-  const ivyMat = [M.leafDark, M.leaf, M.leafLight];
+  // ivy patches — textured leaf cards instead of faceted blobs
+  const vegAssets = getVegetationAssets(tex);
   const ivy = (px, py, pz, n, seed) => {
-    const rng = mulberry32(seed);
-    for (let i = 0; i < n; i++) {
-      addMesh(g, new THREE.IcosahedronGeometry(0.11 + rng() * 0.1, 0), ivyMat[i % 3], px + (rng() - 0.5) * 0.5, py + (rng() - 0.5) * 0.9, pz + (rng() - 0.5) * 0.25, { cast: false, sx: 1, sy: 0.8, sz: 0.55 });
-    }
+    g.add(makeIvyCards(vegAssets, {
+      cx: px, cy: py, cz: pz, rx: 0.5, ry: 0.85, rz: 0.18,
+      count: Math.round(n * 2.6), seed, facing: pz < 0 ? -1 : 1,
+    }));
   };
   ivy(-3.08, 1.8, 1.5, 10, 5);
   ivy(-3.06, 3.3, 2.05, 8, 9);

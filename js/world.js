@@ -8,13 +8,13 @@ import { buildScenery } from './scenery.js';
 import { buildBuilding } from './buildings/index.js';
 import { createParticles, createMarkers } from './effects.js';
 
-export function createWorld(scene) {
+export function createWorld(scene, quality) {
   const tex = createTextures();
   const M = createMaterials(tex);
   scene.fog = new THREE.FogExp2(0x2c3158, 0.0032);
 
   const sky = createSky(scene);
-  const lights = createLights(scene);
+  const lights = createLights(scene, quality);
   const terrain = buildTerrain(scene, M, tex);
   const paths = buildPaths(scene, M, tex);
   const clouds = buildClouds(scene, tex);
@@ -30,7 +30,7 @@ export function createWorld(scene) {
     lights: fxData.lights,
     motes: fxData.motes,
   };
-  buildScenery(scene, M, tex, ctx);
+  buildScenery(scene, M, tex, ctx, quality);
 
   // ---------------- buildings ----------------
   const LABEL_LOCAL = {

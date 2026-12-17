@@ -5,6 +5,7 @@ import {
 import { terrainHeight } from './environment.js';
 import { WORLD, MODULES } from './config.js';
 import { lampPost, glowSprite } from './buildings/kit.js';
+import { buildSakuraGrove, buildForestVegetation, buildGardenFlora } from './vegetation.js';
 
 // ------------------------------------------------------------
 //  Water shaders
@@ -209,39 +210,7 @@ function buildFountain(g, M, tex, ctx) {
 // ============================================================
 //  SOUTH GARDEN: pond, stream, waterfall, sakura
 // ============================================================
-function makeSakura(parent, M, x, z, s, seed, ctx) {
-  const rng = mulberry32(seed);
-  const g = grp(parent, x, terrainHeight(x, z), z);
-  g.scale.setScalar(s);
-  // trunk & branches
-  addMesh(g, new THREE.CylinderGeometry(0.2, 0.34, 2.0, 8), M.trunk, 0, 1.0, 0, { rz: 0.05 });
-  addMesh(g, new THREE.CylinderGeometry(0.11, 0.16, 1.5, 6), M.trunk, 0.42, 2.35, 0.1, { rz: -0.55 });
-  addMesh(g, new THREE.CylinderGeometry(0.1, 0.15, 1.45, 6), M.trunk, -0.4, 2.4, -0.12, { rz: 0.5 });
-  addMesh(g, new THREE.CylinderGeometry(0.08, 0.12, 1.2, 6), M.trunk, 0.05, 2.6, 0.38, { rx: 0.5 });
-  // roots
-  for (let i = 0; i < 4; i++) {
-    const a = i * 1.57 + 0.4;
-    addMesh(g, new THREE.ConeGeometry(0.15, 0.55, 5), M.trunk, Math.cos(a) * 0.28, 0.14, Math.sin(a) * 0.28, { rx: Math.sin(a) * 1.1, rz: -Math.cos(a) * 1.1 });
-  }
-  const pinks = [M.sakura, M.sakuraLight, M.sakuraDeep];
-  const blobs = [
-    [0, 3.65, 0, 1.55], [1.1, 3.35, 0.2, 1.15], [-1.12, 3.35, -0.15, 1.15],
-    [0.45, 3.3, 1.0, 1.05], [-0.42, 3.35, -1.0, 1.05], [0.15, 4.45, 0.15, 1.1],
-    [-0.75, 4.15, 0.5, 0.9], [0.78, 4.1, -0.45, 0.88],
-  ];
-  blobs.forEach(([bx, by, bz, br], i) => {
-    addMesh(g, new THREE.IcosahedronGeometry(br, 1), pinks[i % 3], bx + (rng() - 0.5) * 0.15, by, bz + (rng() - 0.5) * 0.15, { sy: 0.82, ry: rng() * 3 });
-  });
-  // dangling darker petals
-  for (let i = 0; i < 6; i++) {
-    const a = rng() * TAU;
-    addMesh(g, new THREE.IcosahedronGeometry(0.45 + rng() * 0.2, 0), pinks[(i + 1) % 3], Math.cos(a) * 1.5, 3.15 + rng() * 0.5, Math.sin(a) * 1.5, { cast: false, sy: 0.8 });
-  }
-  if (ctx) ctx.colliders.push({ x, z, r: 0.62 * s });
-  return g;
-}
-
-function buildGarden(g, M, tex, ctx) {
+function buildGarden(g, M, tex, ctx, quality) {
   const POND_Z = 24.05;
   // pond water
   const pondMat = makePondMat();
@@ -335,32 +304,13 @@ function buildGarden(g, M, tex, ctx) {
     const m = addMesh(g, new THREE.DodecahedronGeometry(s, 0), rockMats[i % 3], rx, 0.08 + s * 0.25, rz, { ry: rng() * 3, sy: 0.72, rx: rng() * 0.4 });
     if (s > 0.48 && Math.hypot(rx, rz) < 27.3) ctx.colliders.push({ x: rx, z: rz, r: s * 0.85 });
   }
-  // lily pads & lotus
-  const padMat = new THREE.MeshStandardMaterial({ color: 0x4f9c58, roughness: 0.7 });
-  const padDefs = [[-2.6, 23.6, 0.32], [-1.7, 24.7, 0.25], [2.2, 23.4, 0.28], [1.1, 25.0, 0.24], [3.0, 24.7, 0.22], [-3.3, 24.4, 0.22], [0.2, 23.1, 0.2]];
-  for (const [px, pz, pr] of padDefs) {
-    addMesh(g, new THREE.CylinderGeometry(pr, pr, 0.035, 10, 1, false, 0.3, Math.PI * 1.82), padMat, px, 0.078, pz, { cast: false });
-  }
-  for (const [px, pz] of [[-1.72, 24.68], [2.22, 23.42], [0.22, 23.12]]) {
-    addMesh(g, new THREE.ConeGeometry(0.11, 0.2, 7), M.sakuraLight, px, 0.2, pz, { cast: false });
-    addMesh(g, new THREE.SphereGeometry(0.055, 6, 5), M.crystalGold, px, 0.3, pz, { cast: false });
-  }
-  // reeds
-  for (const [cx, cz] of [[-4.1, 22.4], [-3.7, 26.0], [3.9, 25.7], [3.2, 22.1]]) {
-    for (let i = 0; i < 5; i++) {
-      const rx = cx + (rng() - 0.5) * 0.6, rz = cz + (rng() - 0.5) * 0.5;
-      const h = 0.75 + rng() * 0.65;
-      addMesh(g, new THREE.CylinderGeometry(0.018, 0.028, h, 5), M.leafDark, rx, 0.05 + h / 2, rz, { rz: (rng() - 0.5) * 0.25, cast: false });
-      if (i % 2 === 0) addMesh(g, new THREE.CylinderGeometry(0.045, 0.045, 0.22, 6), M.trunk, rx, 0.1 + h, rz, { rz: (rng() - 0.5) * 0.2, cast: false });
-    }
-  }
-
   // pond collision
   ctx.colliders.push({ x: -2.0, z: POND_Z - 0.05, r: 1.8 }, { x: 0, z: POND_Z, r: 2.4 }, { x: 2.0, z: POND_Z - 0.05, r: 1.8 });
 
-  // sakura trees
-  const sakuraPos = [[-5.9, 21.5, 1.12, 11], [5.7, 22.2, 1.02, 23], [-4.2, 27.3, 0.88, 37]];
-  for (const [sx, sz, ss, sd] of sakuraPos) makeSakura(g, M, sx, sz, ss, sd, ctx);
+  // water flora: lily pads, lotus, reeds & cattails
+  buildGardenFlora(g, ctx, quality);
+  // sakura trees: real branching trunks + hundreds of blossom cards
+  buildSakuraGrove(g, ctx, quality);
 
   // benches at the overlook
   for (const s of [-1, 1]) {
@@ -434,181 +384,20 @@ function makeExcluder() {
   };
 }
 
-function buildForest(g, M, ctx, isFree) {
-  const rng = mulberry32(2026);
-  // ---------------- pines ----------------
-  const pines = [];
-  let guard = 0;
-  while (pines.length < 52 && guard++ < 4000) {
-    const a = rng() * TAU;
-    const r = 14.5 + Math.sqrt(rng()) * 17.2;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (!isFree(x, z, 0.9)) continue;
-    if (pines.some((p) => Math.hypot(p.x - x, p.z - z) < 1.9)) continue;
-    const s = 0.78 + rng() * 0.62;
-    pines.push({ x, z, s, sy: 0.9 + rng() * 0.3, rot: rng() * TAU, c: new THREE.Color().setHSL(0.37 + rng() * 0.06, 0.34 + rng() * 0.14, 0.24 + rng() * 0.16) });
-    if (r < 27.6) ctx.colliders.push({ x, z, r: 0.42 * s });
-  }
-  // also a few hand-placed pines inside the town ring
-  const innerPines = [[-7.9, -7.6, 0.9], [7.9, -7.2, 0.95], [-8.2, 7.5, 0.85], [8.4, -5.0, 0.85]];
-  for (const [x, z, s] of innerPines) {
-    pines.push({ x, z, s, sy: 1.0, rot: rng() * TAU, c: new THREE.Color().setHSL(0.38 + rng() * 0.04, 0.36, 0.28 + rng() * 0.08) });
-    ctx.colliders.push({ x, z, r: 0.42 * s });
-  }
-  const count = pines.length;
-  const mkInst = (geo, mat, getProps, cast = true) => {
-    const mesh = new THREE.InstancedMesh(geo, mat, count);
-    const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
-    pines.forEach((p, i) => {
-      const pr = getProps(p);
-      e.set(0, p.rot, 0); q.setFromEuler(e);
-      pv.set(p.x + (pr.ox || 0), pr.y, p.z + (pr.oz || 0));
-      sv.set(pr.sx, pr.sy, pr.sz);
-      mtx.compose(pv, q, sv);
-      mesh.setMatrixAt(i, mtx);
-      const c = pr.color || p.c;
-      mesh.setColorAt(i, c);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.castShadow = cast; mesh.receiveShadow = true;
-    g.add(mesh);
-    return mesh;
-  };
-  const flatMat = (mat) => { const m = mat.clone(); m.color.set(0xffffff); m.flatShading = true; return m; };
-  mkInst(new THREE.CylinderGeometry(0.13, 0.21, 1.15, 6), M.trunk, (p) => ({ y: 0.57 * p.s, sx: p.s, sy: p.s, sz: p.s }), true);
-  const pineMat = flatMat(M.pine);
-  const cLight = (c, k) => c.clone().multiplyScalar(k);
-  mkInst(new THREE.ConeGeometry(1.12, 1.75, 7), pineMat, (p) => ({ y: 1.62 * p.s, sx: p.s, sy: p.s * p.sy, sz: p.s, color: cLight(p.c, 0.86) }), true);
-  mkInst(new THREE.ConeGeometry(0.88, 1.52, 7), pineMat, (p) => ({ y: 2.46 * p.s, sx: p.s, sy: p.s * p.sy, sz: p.s, color: cLight(p.c, 1.0) }), true);
-  mkInst(new THREE.ConeGeometry(0.6, 1.32, 7), pineMat, (p) => ({ y: 3.25 * p.s, sx: p.s, sy: p.s * p.sy, sz: p.s, color: cLight(p.c, 1.18) }), true);
-
-  // ---------------- round / autumn trees ----------------
-  const rounds = [];
-  guard = 0;
-  const roundPalette = [
-    [0.27, 0.42, 0.36], [0.25, 0.46, 0.42], [0.21, 0.48, 0.43],
-    [0.1, 0.34, 0.46], [0.08, 0.4, 0.52], [0.29, 0.36, 0.36],
-  ];
-  while (rounds.length < 34 && guard++ < 4000) {
-    const a = rng() * TAU;
-    const r = 14.8 + Math.sqrt(rng()) * 16.2;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (!isFree(x, z, 1.0)) continue;
-    if (pines.some((p) => Math.hypot(p.x - x, p.z - z) < 2.0)) continue;
-    if (rounds.some((p) => Math.hypot(p.x - x, p.z - z) < 2.0)) continue;
-    const s = 0.78 + rng() * 0.55;
-    const hsl = roundPalette[(rng() * roundPalette.length) | 0];
-    rounds.push({ x, z, s, rot: rng() * TAU, c: new THREE.Color().setHSL(hsl[0], hsl[1], hsl[2] + (rng() - 0.5) * 0.05) });
-    if (r < 27.6) ctx.colliders.push({ x, z, r: 0.4 * s });
-  }
-  const rc = rounds.length;
-  const mkRound = (geo, mat, getProps, cast = true) => {
-    const mesh = new THREE.InstancedMesh(geo, mat, rc);
-    const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
-    rounds.forEach((p, i) => {
-      const pr = getProps(p);
-      e.set(0, p.rot, 0); q.setFromEuler(e);
-      pv.set(p.x + (pr.ox || 0), pr.y, p.z + (pr.oz || 0));
-      sv.set(pr.sx, pr.sy, pr.sz);
-      mtx.compose(pv, q, sv);
-      mesh.setMatrixAt(i, mtx);
-      mesh.setColorAt(i, pr.color || p.c);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.castShadow = cast; mesh.receiveShadow = true;
-    g.add(mesh);
-  };
-  mkRound(new THREE.CylinderGeometry(0.13, 0.22, 1.75, 6), M.trunk, (p) => ({ y: 0.88 * p.s, sx: p.s, sy: p.s, sz: p.s }));
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88 });
-  mkRound(new THREE.IcosahedronGeometry(1.22, 1), leafMat, (p) => ({ y: 2.55 * p.s, sx: p.s * 1.05, sy: p.s * 0.92, sz: p.s * 1.05, color: p.c }));
-  mkRound(new THREE.IcosahedronGeometry(0.82, 1), leafMat, (p) => ({ y: 2.25 * p.s, ox: 0.62 * p.s, oz: 0.3 * p.s, sx: p.s, sy: p.s * 0.9, sz: p.s, color: cLight(p.c, 1.14) }));
-  mkRound(new THREE.IcosahedronGeometry(0.7, 1), leafMat, (p) => ({ y: 2.42 * p.s, ox: -0.58 * p.s, oz: -0.28 * p.s, sx: p.s, sy: p.s * 0.9, sz: p.s, color: cLight(p.c, 0.86) }));
-
-  // ---------------- cliff-rim bushes ----------------
-  const bushes = [];
-  guard = 0;
-  while (bushes.length < 44 && guard++ < 1000) {
-    const a = rng() * TAU;
-    const r = 29.7 + rng() * 1.5;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (Math.abs(z - 28.2) < 2 && Math.abs(x - 15.2) < 2.2) continue; // waterfall
-    const y = terrainHeight(x, z);
-    bushes.push({ x, z, y, s: 0.45 + rng() * 0.55, c: new THREE.Color().setHSL(0.3 + rng() * 0.08, 0.36, 0.26 + rng() * 0.14) });
-  }
-  const bushMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true });
-  const bushMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.6, 0), bushMat, bushes.length);
-  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
-  bushes.forEach((b, i) => {
-    pv.set(b.x, b.y + 0.25 * b.s, b.z);
-    sv.set(b.s * 1.25, b.s * 0.8, b.s * 1.25);
-    q.setFromEuler(new THREE.Euler(0, i * 1.7, 0));
-    mtx.compose(pv, q, sv);
-    bushMesh.setMatrixAt(i, mtx);
-    bushMesh.setColorAt(i, b.c);
-  });
-  bushMesh.castShadow = true; bushMesh.receiveShadow = true;
-  g.add(bushMesh);
-
-  // ---------------- grass tufts + wild flowers ----------------
-  const tufts = [];
-  guard = 0;
-  while (tufts.length < 520 && guard++ < 9000) {
-    const a = rng() * TAU;
-    const r = 7.0 + Math.sqrt(rng()) * 23.6;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if (!isFree(x, z, -0.4) && !(r > 7.0 && r < 9.8)) continue;
-    if (r > 7.0 && r < 9.8 && (r < 7.4 || r > 9.4)) continue;
-    tufts.push({ x, z, s: 0.75 + rng() * 0.9, rot: rng() * TAU, c: new THREE.Color().setHSL(0.26 + rng() * 0.08, 0.4 + rng() * 0.14, 0.33 + rng() * 0.12) });
-  }
-  const grassMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true });
-  const tuftMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.085, 0.44, 4), grassMat, tufts.length);
-  tufts.forEach((t, i) => {
-    pv.set(t.x, 0.17 * t.s, t.z);
-    sv.set(t.s, t.s, t.s);
-    q.setFromEuler(new THREE.Euler((rng() - 0.5) * 0.25, t.rot, (rng() - 0.5) * 0.25));
-    mtx.compose(pv, q, sv);
-    tuftMesh.setMatrixAt(i, mtx);
-    tuftMesh.setColorAt(i, t.c);
-  });
-  tuftMesh.instanceMatrix.needsUpdate = true; tuftMesh.instanceColor.needsUpdate = true;
-  tuftMesh.castShadow = false; tuftMesh.receiveShadow = true;
-  g.add(tuftMesh);
-
-  const flowerCols = [[0.95, 0.95, 0.92], [0.95, 0.55, 0.68], [0.98, 0.82, 0.3], [0.72, 0.62, 0.95], [0.98, 0.62, 0.38], [0.55, 0.85, 0.95]];
-  const flowers = [];
-  guard = 0;
-  while (flowers.length < 230 && guard++ < 5000) {
-    // cluster around randomly chosen tufts for natural patches
-    const base = tufts[(rng() * tufts.length) | 0];
-    const x = base.x + (rng() - 0.5) * 1.1, z = base.z + (rng() - 0.5) * 1.1;
-    if (Math.hypot(x, z) < 7.2 || Math.hypot(x, z) > 30) continue;
-    const c = flowerCols[(rng() * flowerCols.length) | 0];
-    flowers.push({ x, z, s: 0.75 + rng() * 0.8, c: new THREE.Color().setHSL(c[0], c[1], c[2]) });
-  }
-  const flowerMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.68, emissive: 0x221a12, emissiveIntensity: 0.3 });
-  const flowerMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.085, 6, 5), flowerMat, flowers.length);
-  flowers.forEach((f, i) => {
-    pv.set(f.x, 0.24 * f.s, f.z);
-    sv.set(f.s, f.s * 0.8, f.s);
-    q.identity();
-    mtx.compose(pv, q, sv);
-    flowerMesh.setMatrixAt(i, mtx);
-    flowerMesh.setColorAt(i, f.c);
-  });
-  flowerMesh.instanceMatrix.needsUpdate = true; flowerMesh.instanceColor.needsUpdate = true;
-  flowerMesh.castShadow = false; flowerMesh.receiveShadow = false;
-  g.add(flowerMesh);
+function buildForest(g, M, ctx, isFree, quality) {
+  // realistic instanced forest: conifers, broadleaf trees, shrubs, grass, wild flowers, ferns
+  buildForestVegetation(g, ctx, isFree, quality, terrainHeight);
 
   // ---------------- scattered rocks near rim / town ----------------
+  const rng = mulberry32(6611);
   const rockSpots = [
     [-10.5, 17.2, 0.85], [11.6, 15.8, 0.7], [-14.2, 3.2, 0.65], [14.0, -2.2, 0.6],
     [-12.5, -16.6, 0.8], [13.2, -17.5, 0.9], [19.5, 11.8, 0.8], [-20.5, -3.5, 0.75],
     [2.5, -22.5, 0.9], [-3.2, -24.2, 0.7],
   ];
   const extraRocks = [];
-  for (let i = 0; i < 16; i++) {
+  const extraCount = quality && quality.tier === 'low' ? 9 : 16;
+  for (let i = 0; i < extraCount; i++) {
     const a = rng() * TAU, r = 28.2 + rng() * 2.2;
     extraRocks.push([Math.cos(a) * r, Math.sin(a) * r, 0.5 + rng() * 0.75]);
   }
@@ -699,14 +488,14 @@ function buildPetals(g, ctx, tex) {
 // ============================================================
 //  MAIN SCENERY ENTRY
 // ============================================================
-export function buildScenery(scene, M, tex, ctx) {
+export function buildScenery(scene, M, tex, ctx, quality) {
   const g = new THREE.Group();
   scene.add(g);
   // ctx must provide colliders[], lights[], motes[], animate()
   buildFountain(g, M, tex, ctx);
-  buildGarden(g, M, tex, ctx);
+  buildGarden(g, M, tex, ctx, quality);
   const isFree = makeExcluder();
-  buildForest(g, M, ctx, isFree);
+  buildForest(g, M, ctx, isFree, quality);
   buildRingLamps(g, M, tex);
   buildPetals(g, ctx, tex);
   mergeStatic(g);

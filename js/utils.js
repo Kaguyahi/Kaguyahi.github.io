@@ -30,7 +30,8 @@ export function mergeStatic(root) {
       let g = o.geometry.clone();
       if (g.index) g = g.toNonIndexed();
       for (const name of Object.keys(g.attributes)) {
-        if (name !== 'position' && name !== 'normal' && name !== 'uv') g.deleteAttribute(name);
+        // color 需保留：植被叶片 / 花瓣使用顶点色做明暗与色相过渡
+        if (name !== 'position' && name !== 'normal' && name !== 'uv' && name !== 'color') g.deleteAttribute(name);
       }
       if (!g.attributes.normal) g.computeVertexNormals();
       if (!g.attributes.uv) {
@@ -41,12 +42,16 @@ export function mergeStatic(root) {
       geos.push(g);
     }
     let mergedGeo = null;
-    try { mergedGeo = mergeGeometries(geos, false); } catch (e) { ok = false; }
+    try { mergedGeo = mergeGeometries(geos, false); } catch (e) { mergedGeo = null; }
     if (!mergedGeo) { geos.forEach((g) => g.dispose()); continue; }
     const mm = new THREE.Mesh(mergedGeo, b.mat);
     mm.castShadow = b.cast; mm.receiveShadow = b.receive; mm.renderOrder = b.renderOrder;
     mm.userData.noMerge = true;
-    for (const o of b.list) { if (o.parent) o.parent.remove(o); }
+    for (const o of b.list) {
+      if (o.parent) o.parent.remove(o);
+      o.geometry.dispose();
+    }
+    geos.forEach((g) => g.dispose());
     root.add(mm);
     mergedCount += b.list.length - 1;
   }

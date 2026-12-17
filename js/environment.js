@@ -90,7 +90,7 @@ export function createSky(scene) {
 // ============================================================
 //  LIGHTS
 // ============================================================
-export function createLights(scene) {
+export function createLights(scene, quality) {
   const hemi = new THREE.HemisphereLight(0xbcd7ff, 0x6a4c3c, 0.8);
   scene.add(hemi);
 
@@ -98,7 +98,8 @@ export function createLights(scene) {
   sun.position.set(-26, 37, 24);
   sun.target.position.set(0, 0, -3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const shadowSize = quality && quality.shadowSize ? quality.shadowSize : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.camera.left = -36;
   sun.shadow.camera.right = 36;
   sun.shadow.camera.top = 36;
@@ -288,6 +289,7 @@ export function buildPaths(scene, M, tex) {
   const g = new THREE.Group();
   const cobbleMat = new THREE.MeshStandardMaterial({ map: tex.cobble, color: 0xf4ede0, roughness: 0.88, metalness: 0.02 });
   const plazaMat = new THREE.MeshStandardMaterial({ map: tex.plaza, roughness: 0.8, metalness: 0.05 });
+  const diaMat = new THREE.MeshStandardMaterial({ color: 0x2f415c, roughness: 0.6, metalness: 0.2 });
   const entries = [];
   for (const mod of MODULES) {
     const a = (mod.angle * Math.PI) / 180;
@@ -313,9 +315,11 @@ export function buildPaths(scene, M, tex) {
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false,
   });
   const runePivot = grp(g, 0, 0.088, 0);
+  runePivot.userData.dyn = true; // animated: keep out of the static merge
   const runeMesh = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 12.2), runeMat);
   runeMesh.rotation.x = -Math.PI / 2;
   runeMesh.renderOrder = 2;
+  runeMesh.userData.noMerge = true;
   runePivot.add(runeMesh);
 
   // ring road
@@ -342,7 +346,7 @@ export function buildPaths(scene, M, tex) {
     const apron = new THREE.Mesh(stripGeo(c0x, c0z, c1x, c1z, mod.id === 'home' ? 3.8 : 3.0, 0.054), cobbleMat);
     apron.receiveShadow = true; g.add(apron);
     // little inlaid diamond at each entry
-    const dia = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshStandardMaterial({ color: 0x2f415c, roughness: 0.6, metalness: 0.2 }));
+    const dia = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), diaMat);
     dia.rotation.x = -Math.PI / 2; dia.rotation.z = Math.PI / 4;
     dia.position.set(Math.cos(a) * 13.0, 0.062, Math.sin(a) * 13.0);
     dia.receiveShadow = true; g.add(dia);
@@ -362,6 +366,8 @@ export function buildPaths(scene, M, tex) {
   const padCurb = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.11, 6, 28), M.stoneDark);
   padCurb.rotation.x = Math.PI / 2; padCurb.position.set(0, 0.045, 19.8); padCurb.scale.z = 0.5; g.add(padCurb);
 
+  // merge every static path / plaza mesh by material (the rune overlay stays separate)
+  mergeStatic(g);
   scene.add(g);
   return {
     group: g,
@@ -543,72 +549,142 @@ export function buildBackdrop(scene, tex) {
 //  CLOUDS AROUND THE ISLAND
 // ============================================================
 export function buildClouds(scene, tex) {
+  // All 58 clouds are drawn in ONE draw call with a custom instanced billboard mesh.
+  // Motion (orbit / drift / bob) is computed in the vertex shader, so there is no per-frame CPU work.
   const group = new THREE.Group();
   scene.add(group);
   const rng = mulberry32(73);
-  const list = [];
+  const defs = [];
   const palette = [0xffe2d2, 0xdcd6ff, 0xfff0e2, 0xc9d6ff];
   // ring clouds peeking around/below the island
   for (let i = 0; i < 26; i++) {
-    const mat = new THREE.SpriteMaterial({
-      map: tex.puff, color: palette[i % palette.length], transparent: true,
-      opacity: 0.34 + rng() * 0.26, depthWrite: false, fog: false,
-    });
-    const sp = new THREE.Sprite(mat);
+    const a0 = (i / 26) * TAU + rng() * 0.3;
     const R = 34 + rng() * 26;
-    const a = (i / 26) * TAU + rng() * 0.3;
     const y = -20 + rng() * 24;
-    sp.position.set(Math.cos(a) * R, y, Math.sin(a) * R);
     const s = 18 + rng() * 20;
-    sp.scale.set(s * 1.65, s * 0.72, 1);
-    mat.rotation = (rng() - 0.5) * 0.4;
-    group.add(sp);
-    list.push({ sp, a, R, y, spd: 0.012 + rng() * 0.02, bob: rng() * TAU });
+    defs.push({
+      kind: 0, center: [0, y, 0], scale: [s * 1.65, s * 0.72], rot: (rng() - 0.5) * 0.4,
+      color: palette[i % palette.length], opacity: 0.34 + rng() * 0.26,
+      anim: [0, a0, R, 0.012 + rng() * 0.02], bob: rng() * TAU,
+    });
   }
   // distant warm cloud banks in front of the sunset horizon
   for (let i = 0; i < 10; i++) {
-    const mat = new THREE.SpriteMaterial({
-      map: tex.puff, color: [0xffd6c0, 0xdcc8ff, 0xffe8d8][i % 3], transparent: true,
-      opacity: 0.26 + rng() * 0.16, depthWrite: false, fog: false,
-    });
-    const sp = new THREE.Sprite(mat);
     const x = -62 + i * 13 + (rng() - 0.5) * 8;
     const y = 3 + rng() * 15;
     const z = -104 - rng() * 26;
-    sp.position.set(x, y, z);
     const s = 26 + rng() * 18;
-    sp.scale.set(s * 1.75, s * 0.62, 1);
-    mat.rotation = (rng() - 0.5) * 0.25;
-    group.add(sp);
-    list.push({ sp, a: 0, R: 0, y, spd: 0, bob: rng() * TAU, bx: x, bz: z, far: true });
+    defs.push({
+      kind: 1, center: [x, y, z], scale: [s * 1.75, s * 0.62], rot: (rng() - 0.5) * 0.25,
+      color: [0xffd6c0, 0xdcc8ff, 0xffe8d8][i % 3], opacity: 0.26 + rng() * 0.16,
+      anim: [1, 0, 0, 0], bob: rng() * TAU,
+    });
   }
   // sea of clouds far below
   for (let i = 0; i < 22; i++) {
-    const mat = new THREE.SpriteMaterial({
-      map: tex.puff, color: i % 2 ? 0xb9b5e8 : 0xefe2ee, transparent: true,
-      opacity: 0.22 + rng() * 0.12, depthWrite: false, fog: false,
-    });
-    const sp = new THREE.Sprite(mat);
+    const a0 = rng() * TAU;
     const R = 12 + rng() * 55;
-    const a = rng() * TAU;
-    sp.position.set(Math.cos(a) * R, -30 - rng() * 9, Math.sin(a) * R);
+    const y = -30 - rng() * 9;
     const s = 30 + rng() * 26;
-    sp.scale.set(s * 1.8, s * 0.65, 1);
-    group.add(sp);
-    list.push({ sp, a, R, y: sp.position.y, spd: 0.006 + rng() * 0.01, bob: rng() * TAU });
+    defs.push({
+      kind: 0, center: [0, y, 0], scale: [s * 1.8, s * 0.65], rot: 0,
+      color: i % 2 ? 0xb9b5e8 : 0xefe2ee, opacity: 0.22 + rng() * 0.12,
+      anim: [0, a0, R, 0.006 + rng() * 0.01], bob: rng() * TAU,
+    });
   }
+
+  const quad = new THREE.PlaneGeometry(1, 1);
+  const qp = quad.attributes.position.array, quv = quad.attributes.uv.array, qi = quad.index.array;
+  const n = defs.length;
+  const pos = new Float32Array(n * 4 * 3), uv = new Float32Array(n * 4 * 2);
+  const aCenter = new Float32Array(n * 4 * 3), aScale = new Float32Array(n * 4 * 2);
+  const aRot = new Float32Array(n * 4), aColor = new Float32Array(n * 4 * 3);
+  const aOpacity = new Float32Array(n * 4), aAnim = new Float32Array(n * 4 * 4), aBob = new Float32Array(n * 4);
+  const idx = new Uint16Array(n * 6);
+  const col = new THREE.Color();
+  defs.forEach((d, i) => {
+    col.set(d.color);
+    for (let v = 0; v < 4; v++) {
+      const k = i * 4 + v;
+      pos.set(qp.subarray(v * 3, v * 3 + 3), k * 3);
+      uv.set(quv.subarray(v * 2, v * 2 + 2), k * 2);
+      aCenter.set(d.center, k * 3);
+      aScale.set(d.scale, k * 2);
+      aRot[k] = d.rot;
+      aColor.set([col.r, col.g, col.b], k * 3);
+      aOpacity[k] = d.opacity;
+      aAnim.set(d.anim, k * 4);
+      aBob[k] = d.bob;
+    }
+    idx.set([i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 2, i * 4 + 3, i * 4 + 1], i * 6);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute('aCenter', new THREE.BufferAttribute(aCenter, 3));
+  geo.setAttribute('aScale', new THREE.BufferAttribute(aScale, 2));
+  geo.setAttribute('aRot', new THREE.BufferAttribute(aRot, 1));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(aColor, 3));
+  geo.setAttribute('aOpacity', new THREE.BufferAttribute(aOpacity, 1));
+  geo.setAttribute('aAnim', new THREE.BufferAttribute(aAnim, 4));
+  geo.setAttribute('aBob', new THREE.BufferAttribute(aBob, 1));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  quad.dispose();
+
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+    uniforms: { uTime: { value: 0 }, uMap: { value: tex.puff } },
+    vertexShader: /* glsl */`
+      uniform float uTime;
+      attribute vec3 aCenter;
+      attribute vec2 aScale;
+      attribute float aRot;
+      attribute vec3 aColor;
+      attribute float aOpacity;
+      attribute vec4 aAnim;
+      attribute float aBob;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vOpacity;
+      void main() {
+        vec3 c;
+        if (aAnim.x < 0.5) {
+          float ang = aAnim.y + uTime * aAnim.w;
+          c = vec3(cos(ang) * aAnim.z, aCenter.y + sin(uTime * 0.22 + aBob) * 0.9, sin(ang) * aAnim.z);
+        } else {
+          c = vec3(aCenter.x + sin(uTime * 0.05 + aBob) * 4.5, aCenter.y + sin(uTime * 0.2 + aBob) * 0.7, aCenter.z);
+        }
+        vec4 mv = modelViewMatrix * vec4(c, 1.0);
+        vec2 p = position.xy * aScale;
+        float cr = cos(aRot), sr = sin(aRot);
+        mv.xy += vec2(cr * p.x - sr * p.y, sr * p.x + cr * p.y);
+        gl_Position = projectionMatrix * mv;
+        vUv = uv;
+        vColor = aColor;
+        vOpacity = aOpacity;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform sampler2D uMap;
+      varying vec2 vUv;
+      varying vec3 vColor;
+      varying float vOpacity;
+      void main() {
+        vec4 t = texture2D(uMap, vUv);
+        float a = t.a * vOpacity;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(vColor * t.rgb, a);
+      }
+    `,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 1;
+  group.add(mesh);
   return {
     group,
-    update(t, dt) {
-      for (const c of list) {
-        if (c.far) {
-          c.sp.position.set(c.bx + Math.sin(t * 0.05 + c.bob) * 4.5, c.y + Math.sin(t * 0.2 + c.bob) * 0.7, c.bz);
-          continue;
-        }
-        c.a += dt * c.spd;
-        c.sp.position.set(Math.cos(c.a) * c.R, c.y + Math.sin(t * 0.22 + c.bob) * 0.9, Math.sin(c.a) * c.R);
-      }
-    },
+    mesh,
+    update(t) { mat.uniforms.uTime.value = t; },
   };
 }
 

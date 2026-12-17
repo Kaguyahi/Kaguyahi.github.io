@@ -12,22 +12,45 @@ import { PagesUI, parseRoute } from './pages.js';
 import { Sfx } from './audio.js';
 
 const canvas = document.getElementById('scene');
-if (window.matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0) {
-  document.body.classList.add('is-touch');
-}
+const IS_TOUCH = window.matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+if (IS_TOUCH) document.body.classList.add('is-touch');
+
+// ---------------- 画质分级：按设备能力自动选择，可用 ?quality=high|low 覆盖 ----------------
+//  · 高配：完整植被密度 + 泛光 + 1.6x 像素比上限 + 2048 阴影
+//  · 低配（小屏触控 / 低内存 / 少核心）：省电 62% 植被密度、关闭泛光、1024 阴影、1.2x 像素比上限
+//  · 运行期还会按实际帧时间自动升降渲染分辨率（?adaptive=0 可关闭）
+const QS = new URLSearchParams(location.search);
+const Q_OVERRIDE = QS.get('quality');
+const DEVICE_LOW = (IS_TOUCH && Math.min(window.screen.width, window.screen.height) < 900)
+  || (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 4)
+  || (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4);
+const LOW_TIER = Q_OVERRIDE ? Q_OVERRIDE === 'low' : DEVICE_LOW;
+const QUALITY = {
+  tier: LOW_TIER ? 'low' : 'high',
+  pixelCap: LOW_TIER ? 1.2 : 1.6,
+  shadowSize: LOW_TIER ? 1024 : 2048,
+  shadowInterval: LOW_TIER ? 3 : 2,
+  bloom: !LOW_TIER,
+  bloomScale: LOW_TIER ? 0.38 : 0.5,
+  adaptive: QS.get('adaptive') !== '0',
+  dprScale: 1,
+};
+function currentPR() { return Math.min(window.devicePixelRatio || 1, QUALITY.pixelCap) * QUALITY.dprScale; }
+
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW_TIER, powerPreference: 'high-performance', alpha: false });
 } catch (e) {
   document.getElementById('fatalMsg').textContent = '初始化 WebGL 失败：' + e.message;
   document.getElementById('fatal').classList.remove('hidden');
   throw e;
 }
-const PR = Math.min(window.devicePixelRatio || 1, 2);
-renderer.setPixelRatio(PR);
+renderer.setPixelRatio(currentPR());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = LOW_TIER ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+// 阴影贴图由主循环按帧间隔手动触发更新（30Hz 左右），省掉一半阴影 pass
+renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.02;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -38,19 +61,26 @@ const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerH
 camera.position.set(12, 15, 40);
 
 const composer = new EffectComposer(renderer);
-composer.setPixelRatio(PR);
+composer.setPixelRatio(currentPR());
 composer.setSize(window.innerWidth, window.innerHeight);
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.2, 0.38, 0.92);
-bloomPass.setSize(window.innerWidth * PR * 0.5, window.innerHeight * PR * 0.5);
+bloomPass.enabled = QUALITY.bloom;
+const initialPR = currentPR();
+bloomPass.setSize(window.innerWidth * initialPR * QUALITY.bloomScale, window.innerHeight * initialPR * QUALITY.bloomScale);
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-const world = createWorld(scene);
+const __T0 = performance.now();
+const world = createWorld(scene, QUALITY);
+const __T_WORLD = performance.now();
 const hero = createHero();
+const __T_HERO = performance.now();
 hero.root.scale.setScalar(1.06);
 scene.add(hero.root);
 hero.root.position.set(WORLD.startX, 0, WORLD.startZ);
+renderer.shadowMap.needsUpdate = true;
+const __TIMING__ = { worldMs: Math.round(__T_WORLD - __T0), heroMs: Math.round(__T_HERO - __T_WORLD), firstFrameMs: 0 };
 
 const sfx = new Sfx();
 const PLAYER_R = 0.42;
@@ -281,9 +311,8 @@ let pageRenderSkip = 0;
 // 打开菜单 / 二级 / 三级页面时降低背景渲染负载（关闭泛光、冻结阴影、半帧率上屏），关闭后恢复，保证指针在界面上滑动流畅
 function enterOverlayPerf() {
   if (pagePerf) return;
-  pagePerf = { bloom: bloomPass.enabled, shadowAuto: renderer.shadowMap.autoUpdate };
+  pagePerf = { bloom: bloomPass.enabled };
   bloomPass.enabled = false;
-  renderer.shadowMap.autoUpdate = false;
 }
 function exitOverlayPerf() {
   // 回到地图：重置准星的悬停/按下残留状态，避免刚关闭菜单或页面时准星停留在高亮样式
@@ -293,8 +322,7 @@ function exitOverlayPerf() {
   if (reticle) reticle.classList.remove('is-hover', 'is-down');
   if (!pagePerf) return;
   bloomPass.enabled = pagePerf.bloom;
-  renderer.shadowMap.autoUpdate = pagePerf.shadowAuto;
-  if (pagePerf.shadowAuto) renderer.shadowMap.needsUpdate = true;
+  renderer.shadowMap.needsUpdate = true;
   pagePerf = null;
   pageRenderSkip = 0;
 }
@@ -1040,42 +1068,91 @@ function updateParticleScale() {
   const h = renderer.domElement.height;
   world.particles.setScale(h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)));
 }
+function applyRenderSize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const pr = currentPR();
+  renderer.setPixelRatio(pr);
+  renderer.setSize(w, h);
+  composer.setPixelRatio(pr);
+  composer.setSize(w, h);
+  bloomPass.setSize(w * pr * QUALITY.bloomScale, h * pr * QUALITY.bloomScale);
+  updateParticleScale();
+}
 let resizePending = false;
 window.addEventListener('resize', () => {
   if (resizePending) return;
   resizePending = true;
   requestAnimationFrame(() => {
     resizePending = false;
-    const w = window.innerWidth, h = window.innerHeight;
-    camera.aspect = w / h;
+    camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    const pr = Math.min(window.devicePixelRatio || 1, 2);
-    renderer.setPixelRatio(pr);
-    renderer.setSize(w, h);
-    composer.setPixelRatio(pr);
-    composer.setSize(w, h);
-    bloomPass.setSize(w * pr * 0.5, h * pr * 0.5);
-    updateParticleScale();
+    applyRenderSize();
   });
 });
 updateParticleScale();
+
+// ---------------- 运行期自适应分辨率 ----------------
+// 每 ~1.5 秒统计一次实际帧间隔：低于 ~38fps 逐级降低渲染像素比（最低 0.62x），
+// 先关闭泛光再降分辨率；持续高帧率（>69fps）时再逐步恢复。避免在繁忙设备上卡顿。
+const PERF = { frames: 0, time: 0, cooldown: 0, fastStreak: 0 };
+function updateAdaptiveQuality(rawDt) {
+  if (!QUALITY.adaptive) return;
+  // >1s gaps are usually tab switches / stalls, not sustained frame time
+  if (state.mode !== 'play' || document.hidden || rawDt > 1.0) {
+    PERF.frames = 0; PERF.time = 0;
+    return;
+  }
+  if (PERF.cooldown > 0) {
+    PERF.cooldown -= rawDt;
+    PERF.frames = 0; PERF.time = 0;
+    return;
+  }
+  PERF.frames++; PERF.time += Math.min(rawDt, 0.25);
+  if (PERF.frames < 60) return;
+  const avg = PERF.time / PERF.frames;
+  PERF.frames = 0; PERF.time = 0;
+  if (avg > 0.027) {
+    PERF.fastStreak = 0;
+    if (QUALITY.dprScale > 0.62) {
+      QUALITY.dprScale = Math.max(0.62, QUALITY.dprScale * 0.86);
+      PERF.cooldown = 2.2;
+      applyRenderSize();
+    } else if (bloomPass.enabled) {
+      bloomPass.enabled = false;
+      PERF.cooldown = 2.5;
+    }
+  } else if (avg < 0.0145 && QUALITY.dprScale < 1) {
+    PERF.fastStreak++;
+    if (PERF.fastStreak >= 3) {
+      QUALITY.dprScale = Math.min(1, QUALITY.dprScale + 0.07);
+      PERF.cooldown = 4;
+      PERF.fastStreak = 0;
+      applyRenderSize();
+    }
+  } else {
+    PERF.fastStreak = 0;
+  }
+}
 
 // ============================================================
 //  Main loop
 // ============================================================
 const clock = new THREE.Clock();
 let mapFrame = 0;
+let renderFrame = 0;
 
 function tick() {
   requestAnimationFrame(tick);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const rawDt = clock.getDelta();
+  const dt = Math.min(rawDt, 0.05);
+  updateAdaptiveQuality(rawDt);
   state.time += dt;
   if (state.mode === 'title' || state.mode === 'loading') state.titleT += dt;
 
   if (state.mode === 'loading') updateLoading(dt);
   if (state.mode === 'teleport') updateTeleport(dt);
 
-  // 主菜单 / 二级 / 三级页面：背景地图仍实时更新，但跳过角色/悬停/标签/小地图，并以半帧率渲染
+  // 主菜单 / 二级 / 三级页面：背景地图仍实时更新，但跳过角色/悬停/标签/小地图、阴影更新，并以半帧率渲染
   if (state.mode === 'page' || state.mode === 'menu') {
     updateCamera(dt);
     world.update(state.time, dt, camera, null, null);
@@ -1107,12 +1184,17 @@ function tick() {
   if (state.started) {
     ui.updateCoords(state.player.x, state.player.z);
     mapFrame++;
-    if (state.mode !== 'page' && mapFrame % 2 === 0) {
+    if (state.mode !== 'page' && mapFrame % 3 === 0) {
       ui.drawMinimap({ x: state.player.x, z: state.player.z, yaw: state.player.yaw, nearbyId: state.nearbyId, hoverId: state.hoverId || state.labelHoverId, t: state.time });
     }
   }
 
+  // 阴影贴图按间隔刷新（约 30Hz；低配每 3 帧），其余帧复用上一帧阴影
+  renderFrame++;
+  if (renderFrame === 1 || renderFrame % QUALITY.shadowInterval === 0) renderer.shadowMap.needsUpdate = true;
+  const __r0 = performance.now();
   composer.render();
+  if (!__TIMING__.firstFrameMs) __TIMING__.firstFrameMs = Math.round(performance.now() - __r0);
 }
 
 window.addEventListener('popstate', () => syncFromLocation());
@@ -1122,4 +1204,4 @@ window.addEventListener('hashchange', () => syncFromLocation());
 if (document.documentElement.classList.contains('skip-start')) skipStartScreen();
 requestAnimationFrame(tick);
 window.__AINCRAD_READY__ = true;
-window.__AINCRAD__ = { state, world, ui, pages, hero, camera, renderer, scene, composer, bloomPass, LINKS, triggerInteract, focusModule, closeTeleport, showPage, openArticleInternal, closePage, syncFromLocation, interByMod };
+window.__AINCRAD__ = { state, world, ui, pages, hero, camera, renderer, scene, composer, bloomPass, LINKS, triggerInteract, focusModule, closeTeleport, showPage, openArticleInternal, closePage, syncFromLocation, interByMod, quality: QUALITY, applyRenderSize, timing: __TIMING__ };
