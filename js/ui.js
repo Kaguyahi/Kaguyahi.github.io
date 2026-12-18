@@ -528,17 +528,17 @@ export class GameUI {
   _buildMapStatic() {
     const light = this.theme === 'light';
     const P = light ? {
-      bg0: '#ffffff', bg1: '#edf5fc', bg2: '#d9e9f5',
-      grid: 'rgba(24,96,128,0.12)',
-      land0: 'rgba(206,230,206,0.9)', land1: 'rgba(178,214,198,0.88)', land2: 'rgba(152,198,186,0.78)',
-      landStroke: 'rgba(44,120,130,0.5)', landOuter: 'rgba(168,126,48,0.24)',
-      grassPrefix: 'rgba(64,128,86', grassA0: 0.05, grassA1: 0.11,
-      stream: 'rgba(50,156,196,0.6)', pond: 'rgba(80,178,214,0.74)', pondStroke: 'rgba(30,120,160,0.55)',
-      path: 'rgba(122,102,74,0.32)', plaza: 'rgba(202,182,150,0.42)', plazaStroke: 'rgba(156,108,38,0.55)',
-      road: 'rgba(122,102,74,0.28)', roadLine: 'rgba(44,72,92,0.42)', spoke: 'rgba(122,102,74,0.24)',
-      crystalFill: '#0b86ad', crystalGlow: 'rgba(11,134,173,0.65)',
-      diamondFill: 'rgba(255,255,255,0.92)', sakura: 'rgba(214,112,146,0.78)',
-      tick: 'rgba(24,104,136,0.42)', shadowBlur: 4,
+      bg0: '#fffaf4', bg1: '#fff0df', bg2: '#f4d9bd',
+      grid: 'rgba(203,98,30,0.14)',
+      land0: 'rgba(226,229,196,0.92)', land1: 'rgba(204,211,176,0.9)', land2: 'rgba(184,188,158,0.8)',
+      landStroke: 'rgba(166,100,48,0.45)', landOuter: 'rgba(204,104,34,0.24)',
+      grassPrefix: 'rgba(128,140,86', grassA0: 0.05, grassA1: 0.11,
+      stream: 'rgba(226,150,82,0.58)', pond: 'rgba(238,170,104,0.72)', pondStroke: 'rgba(190,108,48,0.55)',
+      path: 'rgba(170,122,72,0.32)', plaza: 'rgba(236,208,172,0.46)', plazaStroke: 'rgba(196,108,36,0.55)',
+      road: 'rgba(170,122,72,0.28)', roadLine: 'rgba(120,76,42,0.42)', spoke: 'rgba(170,122,72,0.24)',
+      crystalFill: '#d4691c', crystalGlow: 'rgba(216,106,30,0.65)',
+      diamondFill: 'rgba(255,251,246,0.94)', sakura: 'rgba(230,140,96,0.76)',
+      tick: 'rgba(190,102,42,0.42)', shadowBlur: 4,
     } : {
       bg0: '#0c2238', bg1: '#081627', bg2: '#040c18',
       grid: 'rgba(111,227,255,0.08)',
@@ -621,7 +621,7 @@ export class GameUI {
       x.fillStyle = P.diamondFill;
       x.fillRect(-8.5, -8.5, 17, 17);
       x.strokeStyle = mc; x.lineWidth = 2.6;
-      x.shadowColor = light ? 'rgba(10,70,95,0.22)' : m.color; x.shadowBlur = P.shadowBlur;
+      x.shadowColor = light ? 'rgba(190,96,34,0.3)' : m.color; x.shadowBlur = P.shadowBlur;
       x.strokeRect(-8.5, -8.5, 17, 17);
       x.restore();
       x.save(); x.translate(bx, by);
@@ -675,15 +675,15 @@ export class GameUI {
     // player marker
     const ppx = C + state.x * S, ppy = C + state.z * S;
     // pulsing ring
-    x.strokeStyle = light ? 'rgba(12,110,142,0.65)' : 'rgba(111,227,255,0.65)'; x.lineWidth = 1.8;
+    x.strokeStyle = light ? 'rgba(203,98,30,0.65)' : 'rgba(111,227,255,0.65)'; x.lineWidth = 1.8;
     x.beginPath(); x.arc(ppx, ppy, 10 + Math.sin(state.t * 3.2) * 2.5, 0, TAU); x.stroke();
     const ang = Math.atan2(Math.cos(state.yaw), Math.sin(state.yaw)); // canvas angle for direction (sin yaw, cos yaw)
     x.save();
     x.translate(ppx, ppy); x.rotate(ang);
-    x.shadowColor = light ? 'rgba(10,90,120,0.3)' : '#7fe9ff'; x.shadowBlur = 12;
-    x.fillStyle = light ? '#0d5e7a' : '#eafcff';
+    x.shadowColor = light ? 'rgba(190,96,34,0.3)' : '#7fe9ff'; x.shadowBlur = 12;
+    x.fillStyle = light ? '#b55614' : '#eafcff';
     x.beginPath(); x.moveTo(11, 0); x.lineTo(-6, -6.5); x.lineTo(-2.5, 0); x.lineTo(-6, 6.5); x.closePath(); x.fill();
-    x.strokeStyle = light ? '#ffffff' : '#2b9fd0'; x.lineWidth = 1.4; x.stroke();
+    x.strokeStyle = light ? '#fffaf4' : '#2b9fd0'; x.lineWidth = 1.4; x.stroke();
     x.restore();
     x.restore();
   }

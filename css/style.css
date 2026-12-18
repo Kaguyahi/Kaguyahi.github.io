@@ -876,7 +876,7 @@ body.is-touch .start-touch { display: block; margin-top: 22px; font-size: 12px; 
 .theme-swatch i:nth-child(2) { width: 70%; }
 .theme-swatch i:nth-child(3) { width: 45%; }
 .theme-swatch.swatch-dark { background: linear-gradient(135deg, #0b2038, #061224); color: #6fe3ff; }
-.theme-swatch.swatch-light { background: linear-gradient(135deg, #ffffff, #e8f1f8); border-color: rgba(20, 70, 100, 0.22); color: #17384d; }
+.theme-swatch.swatch-light { background: linear-gradient(135deg, #fffaf4, #ffe0be); border-color: rgba(196, 100, 34, 0.26); color: #b35412; }
 .theme-option-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .theme-option-text b { font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #f2fbff; }
 .theme-option-text small { font-family: var(--font-hud); font-weight: 600; font-size: 10px; letter-spacing: 1.2px; color: rgba(190, 220, 242, 0.62); }
