@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import {
-  TAU, addMesh, box, cyl, cone, sphere, torus, plane, grp, beam, archMesh,
-  addWindow, gableRoof, coneRoof, makeBannerTexture,
+  TAU, addMesh, box, cyl, cone, torus, plane, grp, archMesh, makeBannerTexture,
 } from '../utils.js';
-
 export function glowSprite(tex, color, size, x = 0, y = 0, z = 0, opacity = 0.6) {
   const mat = new THREE.SpriteMaterial({
     map: tex.glow, color, transparent: true, opacity,
@@ -15,7 +13,7 @@ export function glowSprite(tex, color, size, x = 0, y = 0, z = 0, opacity = 0.6)
   return sp;
 }
 
-export function getBannerMat(M, tex, mod) {
+function getBannerMat(M, tex, mod) {
   if (!M.bannerCache[mod.id]) {
     const t = makeBannerTexture(mod);
     M.bannerCache[mod.id] = new THREE.MeshStandardMaterial({

@@ -261,10 +261,10 @@ export function makeMouthTexture() {
 // ============================================================
 //  Head shape
 // ============================================================
-export const HEAD_R = { x: 0.133, y: 0.165, z: 0.152 };
+const HEAD_R = { x: 0.133, y: 0.165, z: 0.152 };
 
 // Directional point on the sculpted head (dir is a unit-sphere direction)
-export function headDeform(dx, dy, dz) {
+function headDeform(dx, dy, dz) {
   const len = Math.hypot(dx, dy, dz) || 1;
   dx /= len; dy /= len; dz /= len;
   let x = dx * HEAD_R.x, y = dy * HEAD_R.y, z = dz * HEAD_R.z;
@@ -296,7 +296,7 @@ export function headGeo() {
 }
 
 // Surface point + outward normal at azimuth (0 = front) and elevation
-export function headSurface(az, el, offset = 0) {
+function headSurface(az, el, offset = 0) {
   const ce = Math.cos(el);
   const dx = Math.sin(az) * ce, dy = Math.sin(el), dz = Math.cos(az) * ce;
   const p = headDeform(dx, dy, dz);

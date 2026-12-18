@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  TAU, addMesh, box, cyl, cone, sphere, torus, grp, beam, addWindow, gableRoof, coneRoof,
+  TAU, addMesh, box, cyl, cone, grp, beam, addWindow, gableRoof, coneRoof,
 } from '../utils.js';
 import { glowSprite, banner, woodDoor, steps, lampPost, gearMesh, pottedBush } from './kit.js';
 

@@ -7,17 +7,12 @@ html[data-theme="light"] {
   --bg: #eef3f8;
   --ink: #0c1a28;
   --muted: rgba(18, 36, 54, 0.64);
-  --dim: rgba(18, 36, 54, 0.45);
   --cyan: #0b7898;
-  --cyan-2: #08627d;
-  --cyan-soft: rgba(11, 120, 152, 0.1);
   --gold: #9a6a1f;
   --gold-bright: #8a5812;
   --red: #c02d48;
   --green: #168a4c;
   --orange: #b25a18;
-  --panel-a: rgba(255, 255, 255, 0.86);
-  --panel-b: rgba(255, 255, 255, 0.72);
   --line: rgba(18, 72, 100, 0.24);
 }
 html[data-theme="light"],
@@ -123,7 +118,6 @@ html[data-theme="light"] .icon-btn {
   box-shadow: 0 4px 12px rgba(20, 45, 70, 0.12);
 }
 html[data-theme="light"] .icon-btn:hover { background: #fff; border-color: var(--cyan); color: #062838; filter: drop-shadow(0 0 6px rgba(11, 120, 152, 0.2)); }
-html[data-theme="light"] .icon-btn.is-off { color: #b4384d; border-color: rgba(180, 56, 77, 0.4); }
 html[data-theme="light"] .map-side-sep { background: linear-gradient(90deg, transparent, rgba(18, 86, 116, 0.35), transparent); }
 html[data-theme="light"] .map-caption { color: rgba(18, 40, 60, 0.65); }
 html[data-theme="light"] .map-caption::before { color: var(--cyan); }
@@ -474,11 +468,6 @@ html[data-theme="light"] .toc-item.is-active::before { background: color-mix(in 
 html[data-theme="light"] .ti-num { color: color-mix(in srgb, var(--pc) 55%, #062333); }
 html[data-theme="light"] .ti-text b { color: #0c1e2e; }
 html[data-theme="light"] .ti-text small { color: rgba(18, 42, 62, 0.56); }
-html[data-theme="light"] .toc-subs { border-left-color: rgba(20, 86, 116, 0.18); }
-html[data-theme="light"] .toc-sub { color: rgba(18, 42, 62, 0.66); }
-html[data-theme="light"] .toc-sub:hover { color: #082333; background: rgba(11, 120, 152, 0.09); border-left-color: color-mix(in srgb, var(--pc) 58%, #062333); }
-html[data-theme="light"] .toc-apply { border-color: rgba(20, 130, 120, 0.34); }
-html[data-theme="light"] .toc-apply .ti-num { color: var(--gold-bright); }
 
 /* ---------------- shared center blocks ---------------- */
 html[data-theme="light"] .sec-title h3 { color: #0b1c2b; }
@@ -726,7 +715,6 @@ html[data-theme="light"] .tag-mini,
 html[data-theme="light"] .fc-name small,
 html[data-theme="light"] .fa-contact span,
 html[data-theme="light"] .si-row span,
-html[data-theme="light"] .toc-sub,
 html[data-theme="light"] .mc-desc,
 html[data-theme="light"] .mc-building,
 html[data-theme="light"] .side-tip p,
@@ -734,3 +722,32 @@ html[data-theme="light"] .menu-main-head > span { color: rgba(12, 32, 50, 0.8); 
 html[data-theme="light"] .fc-avatar { color: color-mix(in srgb, var(--fc) 55%, #062333) !important; }
 html[data-theme="light"] .td-hash { color: color-mix(in srgb, var(--tc, var(--pc)) 55%, #062333) !important; }
 html[data-theme="light"] .side-note b[style] { color: color-mix(in srgb, var(--pc) 55%, #062333) !important; }
+
+/* Playlist panel */
+html[data-theme="light"] .pl-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86), rgba(244, 249, 254, 0.74));
+  border-color: rgba(18, 70, 100, 0.16);
+  box-shadow: 0 14px 30px rgba(18, 50, 80, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+html[data-theme="light"] .pl-cover {
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.95), rgba(205, 228, 240, 0.85) 72%);
+  border-color: rgba(18, 90, 120, 0.25);
+  box-shadow: 0 8px 18px rgba(18, 60, 90, 0.12);
+}
+html[data-theme="light"] .pl-main-btn.is-playing { color: #ffffff; background: var(--cyan); }
+html[data-theme="light"] .pl-btn:hover { color: #0b1a28; background: rgba(11, 120, 152, 0.14); }
+html[data-theme="light"] .pl-bar { background: rgba(18, 70, 100, 0.14); }
+html[data-theme="light"] .pl-source { color: var(--cyan); }
+html[data-theme="light"] .pl-list-head { border-top-color: rgba(18, 70, 100, 0.13); }
+html[data-theme="light"] .pl-track {
+  background: rgba(255, 255, 255, 0.52);
+  border-color: rgba(18, 70, 100, 0.12);
+}
+html[data-theme="light"] .pl-track:hover { background: rgba(11, 120, 152, 0.08); border-color: rgba(18, 90, 120, 0.25); }
+html[data-theme="light"] .pl-track.is-active {
+  background: linear-gradient(90deg, rgba(11, 120, 152, 0.14), rgba(11, 120, 152, 0.03));
+  border-color: rgba(11, 120, 152, 0.28);
+  border-left-color: var(--cyan);
+}
+html[data-theme="light"] .icon-btn.is-on { color: #ffffff; background: var(--cyan); border-color: var(--cyan); }
+html[data-theme="light"] .icon-btn.is-on:hover { color: #ffffff; }

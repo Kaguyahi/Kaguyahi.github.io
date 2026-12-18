@@ -10,6 +10,7 @@ import { createHero } from './character.js';
 import { GameUI } from './ui.js';
 import { PagesUI, parseRoute } from './pages.js';
 import { Sfx } from './audio.js';
+import { PlaylistPlayer } from './playlist.js';
 
 const canvas = document.getElementById('scene');
 const IS_TOUCH = window.matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0;
@@ -151,7 +152,7 @@ const pickTargets = [...world.buildingGroups, ...world.markers.markers.map((m) =
 // ============================================================
 const ui = new GameUI({
   onStart: () => startSequence(),
-  onToggleSound: () => toggleSound(),
+  onTogglePlaylist: () => { if (playlist) playlist.toggle(); },
   onFullscreen: () => toggleFullscreen(),
   onZoomIn: () => { zoomBy(0.83); sfx.click(); },
   onZoomOut: () => { zoomBy(1.2); sfx.click(); },
@@ -214,6 +215,11 @@ const pages = new PagesUI({
     if (state.mode !== 'page') return;
     if (openRouteInternal(route)) setUrlForPage(route, false);
   },
+});
+
+const playlist = new PlaylistPlayer({
+  onState: (active) => ui.setPlaylistUI(active),
+  onToast: (msg, type) => ui.toast(msg, type),
 });
 
 // ============================================================
@@ -446,7 +452,6 @@ function startSequence() {
   sfx.init();
   sfx.resume();
   sfx.start();
-  sfx.startAmbient();
   state.mode = 'loading';
   state.loadT = 0;
   ui.setStartLoading(true);
@@ -493,7 +498,6 @@ function skipStartScreen() {
   ui.hideStartImmediate();
   ui.showHud();
   sfx.init();
-  sfx.startAmbient();
   const route = parseRoute(location.hash);
   const startRoute = route && route !== 'home' ? route : null;
   if (startRoute) {
@@ -1021,14 +1025,6 @@ window.addEventListener('blur', () => {
   cursorEl.classList.remove('is-down');
 });
 
-function toggleSound() {
-  sfx.init();
-  sfx.resume();
-  sfx.setMuted(!sfx.muted);
-  ui.setSoundUI(sfx.muted);
-  if (!sfx.muted) sfx.click();
-  ui.toast(sfx.muted ? '音效已静音' : '音效已开启', sfx.muted ? 'warn' : '');
-}
 function toggleFullscreen() {
   try {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().then(() => ui.toast('已进入全屏模式')).catch(() => ui.toast('浏览器阻止了全屏请求', 'warn'));
@@ -1204,4 +1200,4 @@ window.addEventListener('hashchange', () => syncFromLocation());
 if (document.documentElement.classList.contains('skip-start')) skipStartScreen();
 requestAnimationFrame(tick);
 window.__AINCRAD_READY__ = true;
-window.__AINCRAD__ = { state, world, ui, pages, hero, camera, renderer, scene, composer, bloomPass, LINKS, triggerInteract, focusModule, closeTeleport, showPage, openArticleInternal, closePage, syncFromLocation, interByMod, quality: QUALITY, applyRenderSize, timing: __TIMING__ };
+window.__AINCRAD__ = { state, world, ui, pages, playlist, hero, camera, renderer, scene, composer, bloomPass, LINKS, triggerInteract, focusModule, closeTeleport, showPage, openArticleInternal, closePage, syncFromLocation, interByMod, quality: QUALITY, applyRenderSize, timing: __TIMING__ };

@@ -1,5 +1,48 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// 精简版几何合并（仅保留项目需要的 mergeGeometries，替代 33KB 的 addons/BufferGeometryUtils）
+export function mergeGeometries(geometries) {
+  if (!geometries || !geometries.length) return null;
+  const first = geometries[0];
+  const isIndexed = first.index !== null;
+  const names = Object.keys(first.attributes);
+  for (const g of geometries) {
+    if ((g.index !== null) !== isIndexed) return null;
+    const keys = Object.keys(g.attributes);
+    if (keys.length !== names.length) return null;
+    for (const name of names) {
+      const a = g.attributes[name], b = first.attributes[name];
+      if (!a || !b || a.itemSize !== b.itemSize || a.normalized !== b.normalized) return null;
+    }
+  }
+  const merged = new THREE.BufferGeometry();
+  for (const name of names) {
+    const ref = first.attributes[name];
+    let total = 0;
+    for (const g of geometries) total += g.attributes[name].array.length;
+    const arr = new ref.array.constructor(total);
+    let offset = 0;
+    for (const g of geometries) {
+      arr.set(g.attributes[name].array, offset);
+      offset += g.attributes[name].array.length;
+    }
+    merged.setAttribute(name, new THREE.BufferAttribute(arr, ref.itemSize, ref.normalized));
+  }
+  if (isIndexed) {
+    let count = 0, verts = 0;
+    for (const g of geometries) { count += g.index.count; verts += g.attributes.position.count; }
+    const idx = verts > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+    let offset = 0, vOff = 0;
+    for (const g of geometries) {
+      const src = g.index.array;
+      for (let i = 0; i < src.length; i++) idx[offset + i] = src[i] + vOff;
+      offset += src.length;
+      vOff += g.attributes.position.count;
+    }
+    merged.setIndex(new THREE.BufferAttribute(idx, 1));
+  }
+  return merged;
+}
 
 // 静态网格合并：把同一节点下共享材质的静态 mesh 合并，极大减少 draw call。
 // 动画节点需在自身或其祖先上标记 userData.dyn = true。
@@ -25,7 +68,6 @@ export function mergeStatic(root) {
   for (const b of buckets.values()) {
     if (b.list.length < 2) continue;
     const geos = [];
-    let ok = true;
     for (const o of b.list) {
       let g = o.geometry.clone();
       if (g.index) g = g.toNonIndexed();
@@ -84,10 +126,6 @@ export function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-export const polar = (deg, r) => {
-  const a = (deg * Math.PI) / 180;
-  return { x: Math.cos(a) * r, z: Math.sin(a) * r };
-};
 
 // ------------------------------------------------------------
 //  Canvas textures
@@ -616,7 +654,6 @@ export function createTextures() {
     clock: makeClockFace(),
     glow: makeGlow(),
     puff: makePuff(),
-    banner: {},
   };
   return tex;
 }
@@ -647,7 +684,6 @@ export function createMaterials(tex) {
     brass: std({ color: 0xb9863f, metalness: 0.8, roughness: 0.38 }),
     iron: std({ color: 0x4b5260, metalness: 0.72, roughness: 0.42 }),
     darkIron: std({ color: 0x252a34, metalness: 0.6, roughness: 0.5 }),
-    blackMetal: std({ color: 0x14171f, metalness: 0.82, roughness: 0.32 }),
     window: std({ color: 0xffe3a3, emissive: 0xffa63a, emissiveIntensity: 2.1, roughness: 0.45 }),
     windowSoft: std({ color: 0xffd58c, emissive: 0xff9430, emissiveIntensity: 1.3, roughness: 0.5 }),
     windowCool: std({ color: 0xbdf4ff, emissive: 0x45d4ff, emissiveIntensity: 2.0, roughness: 0.4 }),
@@ -658,28 +694,18 @@ export function createMaterials(tex) {
     lava: std({ color: 0xffb057, emissive: 0xff5a1c, emissiveIntensity: 3.4, roughness: 0.5 }),
     ember: std({ color: 0xffd28a, emissive: 0xff7b20, emissiveIntensity: 3.2, roughness: 0.5 }),
     water: std({ color: 0x2f93b5, emissive: 0x0c4560, emissiveIntensity: 0.7, roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.9 }),
-    waterDeep: std({ color: 0x1f6f96, emissive: 0x0a3149, emissiveIntensity: 0.6, roughness: 0.15, metalness: 0.4, transparent: true, opacity: 0.92 }),
-    pineDark: std({ color: 0x22573f, roughness: 0.9, flatShading: true }),
     pine: std({ color: 0x2e6f4e, roughness: 0.88, flatShading: true }),
     pineLight: std({ color: 0x3f865d, roughness: 0.86, flatShading: true }),
     leaf: std({ color: 0x548f3c, roughness: 0.88 }),
     leafLight: std({ color: 0x7cae4f, roughness: 0.86 }),
     leafDark: std({ color: 0x3d7335, roughness: 0.9 }),
-    sakura: std({ color: 0xffabc6, roughness: 0.82 }),
-    sakuraLight: std({ color: 0xffd2e0, roughness: 0.82 }),
-    sakuraDeep: std({ color: 0xf288ae, roughness: 0.84 }),
-    autumn: std({ color: 0xe29143, roughness: 0.86 }),
-    autumnLight: std({ color: 0xf3b95e, roughness: 0.84 }),
     trunk: std({ color: 0x5c3f2c, roughness: 0.95 }),
     trunkLight: std({ color: 0x7d5940, roughness: 0.92 }),
     rock: std({ color: 0x84807c, roughness: 0.95, flatShading: true }),
     rockDark: std({ color: 0x5a5660, roughness: 0.95, flatShading: true }),
     clothRed: std({ color: 0xa83345, roughness: 0.85, side: THREE.DoubleSide }),
     clothBlue: std({ color: 0x2d4f8e, roughness: 0.85, side: THREE.DoubleSide }),
-    rope: std({ color: 0x9c8259, roughness: 0.95 }),
-    candle: std({ color: 0xf4e4c0, emissive: 0xffb04a, emissiveIntensity: 1.1, roughness: 0.7 }),
     dark: std({ color: 0x171b24, roughness: 0.9 }),
-    chimneyInner: std({ color: 0x241c1a, roughness: 1 }),
     steel: std({ color: 0x9aa4b5, metalness: 0.85, roughness: 0.34 }),
     leather: std({ color: 0x3b2f28, roughness: 0.8 }),
   };
@@ -748,7 +774,7 @@ export function beam(parent, mat, a, b, radius, seg = 6, o = {}) {
   parent.add(m);
   return m;
 }
-export function archGeo(w, h, depth, seg = 12) {
+function archGeo(w, h, depth, seg = 12) {
   const r = w / 2;
   const s = new THREE.Shape();
   s.moveTo(-r, 0);
@@ -886,18 +912,4 @@ export function coneRoof(parent, M, o) {
     addMesh(g, new THREE.OctahedronGeometry(r * 0.09, 0), finialMat, 0, h + 0.82, 0, {});
   }
   return g;
-}
-
-// Soft radial light disc on the ground (for glows under lanterns / braziers)
-export function groundGlow(parent, tex, color, size, x, y, z, opacity = 0.4) {
-  const mat = new THREE.MeshBasicMaterial({
-    map: tex, color, transparent: true, opacity, blending: THREE.AdditiveBlending,
-    depthWrite: false, fog: false,
-  });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
-  m.rotation.x = -Math.PI / 2;
-  m.position.set(x, y, z);
-  m.renderOrder = 2;
-  parent.add(m);
-  return m;
 }

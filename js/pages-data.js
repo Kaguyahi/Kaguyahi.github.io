@@ -149,7 +149,7 @@ export const TAG_GROUPS = [
   },
 ];
 
-export const TAG_DESC = {
+const TAG_DESC = {
   'Three.js': '浏览器里的三维世界与场景搭建',
   '前端': '交互、界面与工程实践',
   'CSS': '布局、动效与界面质感',

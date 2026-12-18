@@ -1,7 +1,9 @@
-import { LINKS, MODULES, MENU_ORDER, WORLD, moduleById } from './config.js';
+import {
+  LINKS, MODULES, MENU_ORDER,
+} from './config.js';
 import { TAU } from './utils.js';
 
-export const ICONS = {
+const ICONS = {
   castle: '<path d="M4 21V10h3V7h3v3h4V7h3v3h3v11M2.5 21h19M10 21v-5h4v5M8.4 12.4h1.4M14.2 12.4h1.4"/>',
   clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.4v5l3.2 2M12 2.2v1.6M12 20.2v1.6M2.2 12h1.6M20.2 12h1.6"/>',
   home: '<path d="M3 11.4 12 4l9 7.4M5.6 9.8V20h12.8V9.8M9.6 20v-5.6h4.8V20M8 8.2l1.5-2M16 8.2l-1.5-2"/>',
@@ -9,8 +11,11 @@ export const ICONS = {
   anvil: '<path d="M3.4 8.6h12.4c2 0 3.4 1 3.4 2.2 0 1.1-1.6 1.7-3 1.7h-1.7l1 4.1h3.1v2.8H5.2v-2.8h3.2l1-4.1H3.4zM14.6 2.2l6.4 6.4M15 2.4l3.8 3.8-2.6 2.6-3.8-3.8z"/>',
   tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>',
   book: '<path d="M12 6.4C9.6 4.8 6.2 4.4 3.2 5.4v13c3-1 6.4-.6 8.8 1 2.4-1.6 5.8-2 8.8-1v-13c-3-1-6.4-.6-8.8 1zM12 6.4v13M5.8 9.2c1.4-.2 2.7 0 4 .5M5.8 12.4c1.4-.2 2.7 0 4 .5M14.2 9.7c1.3-.5 2.6-.7 4-.5M14.2 12.9c1.3-.5 2.6-.7 4-.5"/>',
-  volume: '<path d="M4 9.2v5.6h3.8L13 18.4V5.6L7.8 9.2H4zM16.2 9.2a4 4 0 0 1 0 5.6M18.8 6.6a7.8 7.8 0 0 1 0 10.8"/>',
-  mute: '<path d="M4 9.2v5.6h3.8L13 18.4V5.6L7.8 9.2H4zM16.4 9.4l5 5.2M21.4 9.4l-5 5.2"/>',
+  music: '<path d="M9 17.6V6.2l10-2.2v11.4"/><ellipse cx="6.4" cy="17.8" rx="2.6" ry="2.2"/><ellipse cx="16.4" cy="15.6" rx="2.6" ry="2.2"/>',
+  play: '<path d="M8.4 5.6 18.6 12 8.4 18.4z"/>',
+  pause: '<path d="M8.6 5.4v13.2M15.4 5.4v13.2"/>',
+  prev: '<path d="M6 5.4v13.2M18.2 5.6 8.8 12l9.4 6.4z"/>',
+  next: '<path d="M18 5.4v13.2M5.8 5.6 15.2 12l-9.4 6.4z"/>',
   fullscreen: '<path d="M4.2 9V4.2H9M15 4.2h4.8V9M19.8 15v4.8H15M9 19.8H4.2V15"/>',
   zoomIn: '<circle cx="10.8" cy="10.8" r="6.6"/><path d="M10.8 8v5.6M8 10.8h5.6M15.7 15.7l4.7 4.7"/>',
   zoomOut: '<circle cx="10.8" cy="10.8" r="6.6"/><path d="M8 10.8h5.6M15.7 15.7l4.7 4.7"/>',
@@ -36,7 +41,7 @@ const shadeHex = (hex, f) => {
   const n = parseInt(h, 16) || 0;
   return `rgb(${Math.round(((n >> 16) & 255) * f)}, ${Math.round(((n >> 8) & 255) * f)}, ${Math.round((n & 255) * f)})`;
 };
-export const SEARCH_ENGINES = {
+const SEARCH_ENGINES = {
   bing: { label: 'Bing', tag: 'BING', url: 'https://www.bing.com/search?q=' },
   google: { label: 'Google', tag: 'GOOGLE', url: 'https://www.google.com/search?q=' },
   yandex: { label: 'Yandex', tag: 'YANDEX', url: 'https://yandex.com/search/?text=' },
@@ -70,12 +75,12 @@ export class GameUI {
   _bind() {
     const $ = (id) => document.getElementById(id);
     $('linkStartBtn').addEventListener('click', () => this.cb.onStart && this.cb.onStart());
-    $('btnSound').innerHTML = icon('volume');
+    $('btnPlaylist').innerHTML = icon('music');
     $('btnFull').innerHTML = icon('fullscreen');
     $('btnZoomIn').innerHTML = icon('zoomIn');
     $('btnZoomOut').innerHTML = icon('zoomOut');
     $('btnResetView').innerHTML = icon('target');
-    $('btnSound').addEventListener('click', () => this.cb.onToggleSound && this.cb.onToggleSound());
+    $('btnPlaylist').addEventListener('click', () => this.cb.onTogglePlaylist && this.cb.onTogglePlaylist());
     $('btnFull').addEventListener('click', () => this.cb.onFullscreen && this.cb.onFullscreen());
     $('btnZoomIn').addEventListener('click', () => this.cb.onZoomIn && this.cb.onZoomIn());
     $('btnZoomOut').addEventListener('click', () => this.cb.onZoomOut && this.cb.onZoomOut());
@@ -254,10 +259,6 @@ export class GameUI {
     if (this._searchInput && document.activeElement === this._searchInput) this._searchInput.blur();
     this._closeEngineMenu();
   }
-  isSearchFocused() {
-    return !!this._searchInput && document.activeElement === this._searchInput;
-  }
-
   // ---------------- compass ----------------
   _buildCompass() {
     const strip = document.getElementById('compassStrip');
@@ -311,10 +312,6 @@ export class GameUI {
     el.classList.toggle('is-near', near);
     el.classList.toggle('is-far', !!far && !near);
   }
-  setLabelHover(id, on) {
-    if (id && this.labels[id]) this.labels[id].classList.toggle('is-hover', on);
-  }
-
   // ---------------- menu ----------------
   _switchMenuTab(tab) {
     const tabs = document.querySelectorAll('.side-tabs li');
@@ -330,12 +327,9 @@ export class GameUI {
     panel.classList.toggle('hidden', !isPlaylist);
     settingsPanel.classList.toggle('hidden', !isSettings);
     if (isPlaylist) {
-      // 懒加载：首次切到歌单时才插入 src，避免打开/刷新页面即请求并播放
-      const frame = panel.querySelector('#playlistFrame');
-      if (frame && !frame.src && frame.dataset.src) frame.src = frame.dataset.src;
       const h3 = head.querySelector('h3');
       h3.innerHTML = '歌单 <small>NOW PLAYING</small>';
-      head.querySelector('span').textContent = '网易云音乐 · 外链播放器';
+      head.querySelector('span').textContent = '网易云歌单 · 页面内播放';
     } else if (isSettings) {
       const h3 = head.querySelector('h3');
       h3.innerHTML = '系统设置 <small>SETTINGS</small>';
@@ -401,32 +395,24 @@ export class GameUI {
     if (!fromCb && this.cb.onMenuClose) this.cb.onMenuClose();
     else if (fromCb && this.cb.onMenuClose) this.cb.onMenuClose();
   }
-  toggleMenu() { this.menuOpen ? this.closeMenu() : this.openMenu(); }
   _tickClock() {
     const d = new Date();
     const el = document.getElementById('menuClock');
     if (el) el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
   }
-  updateLinkStates() {
-    const linkedCount = MENU_ORDER.filter((id) => LINKS[id]).length;
-    document.getElementById('menuLinkState').textContent = `${linkedCount} / ${MENU_ORDER.length} 传送门已链接`;
-    document.querySelectorAll('.menu-card').forEach((card) => {
-      const linked = !!LINKS[card.dataset.id];
-      const st = card.querySelector('.mc-state');
-      st.classList.toggle('is-linked', linked);
-      st.innerHTML = `<i></i>${linked ? '已链接' : '待配置'}`;
-    });
-  }
-
   // ---------------- HUD ----------------
   showHud() {
     document.getElementById('hud').classList.remove('is-hidden');
     document.body.classList.add('is-playing');
   }
-  setSoundUI(muted) {
-    const b = document.getElementById('btnSound');
-    b.innerHTML = icon(muted ? 'mute' : 'volume');
-    b.classList.toggle('is-off', muted);
+  setPlaylistUI(playing) {
+    const b = document.getElementById('btnPlaylist');
+    if (!b) return;
+    b.innerHTML = icon(playing ? 'pause' : 'music');
+    const label = playing ? '暂停歌单' : '播放歌单';
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.classList.toggle('is-on', !!playing);
   }
   setNearby(inter) {
     const id = inter ? inter.id : null;

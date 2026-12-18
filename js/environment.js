@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { TAU, clamp, smoothstep, mulberry32, addMesh, box, cyl, cone, sphere, grp, mergeStatic } from './utils.js';
+import {
+  TAU, clamp, smoothstep, mulberry32, grp, mergeStatic,
+} from './utils.js';
 import { WORLD, MODULES } from './config.js';
 
 // ============================================================

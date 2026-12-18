@@ -242,7 +242,14 @@ export const LINKS = {
 - `ABOUT`：关于页的个人档案、技能、历程、联系方式
 - `FRIEND_GROUPS` / `FRIENDS` / `FRIEND_APPLY`：友链数据与申请说明（把 `url: '#'` 换成真实地址后，「访问」按钮即可跳转；可选 `avatar` 字段填写头像图片地址，如 `https://...` 或本地 `assets/images/...`，不填或加载失败时回退为 `glyph` 图标）
 
-### 3. 站内路由
+### 3. 歌单：`js/playlist-data.js`
+
+- 主菜单「歌单」与 HUD 歌单按钮共用页面内 `<audio>` 播放器：按钮开启时播放 / 从暂停位置继续，关闭时暂停；支持上一首、下一首、点击曲目与点击进度条跳转。
+- `PLAYLIST.tracks` 的每一项包含网易云单曲 `id`、`title`、`artist`、`duration`（秒）；音频在首次播放时通过 `https://music.163.com/song/media/outer/url?id=<id>.mp3` 实时加载，不在仓库中保存音频文件。
+- 更换歌单时修改 `js/playlist-data.js` 中的 `id`、`name`、`cover`、`url` 与 `tracks` 列表即可。
+- 环境背景音已移除，仅保留点击、悬停、传送、载入、抵达等交互音效。
+
+### 4. 站内路由
 
 | 地址 | 页面 |
 | --- | --- |
@@ -254,66 +261,4 @@ export const LINKS = {
 | `#/about` | 关于（左档案类别 + 中个人档案） |
 | `#/links` | 友链（左分类 + 中友链卡片与申请说明） |
 
-文章 id 默认取文件名（不含 `.md`，与所在分类文件夹无关），所以 `content/posts/技术笔记/markdown-test.md` 的阅读地址是 `#/articles/markdown-test`。支持直接分享 / 刷新该地址（会先经过 LINK START 开场，再打开对应文章）。
-
----
-
-## 六、操作说明
-
-| 操作 | 按键 / 方式 |
-| --- | --- |
-| 移动 | `W` `A` `S` `D` 或方向键（相对当前镜头方向） |
-| 疾跑 | `Shift` |
-| 交互 / 进入建筑 | 靠近建筑按 `E`（或空格） |
-| 自动寻路 | 点击地面 / 点击建筑铭牌或 3D 建筑 / 点击小地图 |
-| 搜索 | 按 `Enter` 聚焦左下角聊天框搜索输入框；点击左侧按钮切换搜索引擎（Bing / Google / Yandex）；输入关键词后再按 `Enter`（或点击右侧发送按钮）在新标签页打开搜索结果，`Esc` 取消输入 |
-| 旋转视角 | 在地图上按住鼠标左键或右键拖动（触屏单指拖动） |
-| 缩放镜头 | 鼠标滚轮、`+` / `-` 键，或右上角放大/拉远按钮（触屏双指捏合） |
-| 重置视角 | `R` 或右上角重置视角按钮 |
-| 主菜单 | `M` 或 `Tab` |
-| 返回城镇 / 关闭页面 | `Esc` 或页面左上角「返回城镇」 |
-
-### 画质与性能
-
-- **自动分级**：小屏触控设备、内存 ≤ 4GB 或 CPU 核心数 ≤ 4 时使用低画质（植被密度约 62%、关闭泛光与抗锯齿、1024 阴影贴图、像素比上限 1.2）；其余设备使用完整画质（1.6 像素比上限、2048 阴影、泛光）。低画质纹理（叶片 / 花簇 / 树皮图集）也会自动降为半分辨率以加快加载。
-- **运行期自适应**：地图游玩时每 60 帧统计一次平均帧间隔；低于约 37fps 时先逐级降低渲染像素比（最低 0.62×），仍不足则关闭泛光；持续高帧率时再逐步恢复。
-- **手动覆盖（调试用）**：URL 追加 `?quality=high` 或 `?quality=low` 强制画质档位；追加 `?adaptive=0` 关闭运行期自适应分辨率。例如 `http://localhost:8000/?quality=high&adaptive=0`。
-- **渲染优化**：植被与树木原型只构建一次并通过 `InstancedMesh` 批量绘制，风摆动画在顶点着色器内完成；58 片云合并为 1 次绘制；静态道路 / 建筑 / 庭院按材质合并（`mergeStatic`）；阴影贴图按帧间隔刷新并只在相机/角色地图游玩时更新；主菜单与二级/三级页面打开时以半帧率渲染背景并关闭泛光。
-
----
-
-### 文章正文按需加载
-
-首页启动时只加载 `js/generated/articles.js` 中的文章索引（标题、日期、分类、标签、摘要等元数据）；进入 `#/articles/<id>` 阅读页时，才动态 `import` 对应正文模块 `js/generated/articles/<id>.js`。加载期间阅读页会显示加载状态，失败时可点击「重新加载」重试；正文在本次会话内缓存，上下篇切换、返回列表再进入不会重复下载。正文模块 URL 带 `rev`（正文内容哈希）用于部署后的缓存失效。
-
----
-
-## 七、常见问题
-
-**Q：构建时报错 `No module named 'markdown'`？**
-执行 `pip install -r requirements.txt`。GitHub Actions 工作流已自动执行这一步。
-
-**Q：写完新文章推上去，线上没有更新？**
-检查仓库 Settings → Pages 的 Source 是否为 **GitHub Actions**，以及 Actions 页面里 `Build & Deploy Blog` 工作流是否成功。也可以查看构建日志里是否提示了未知分类或重复文章 id。
-
-**Q：文章里的图片 404？**
-请确认图片放在 `assets/images/` 下，且 Markdown 中使用 `assets/images/xxx.png` 这样的相对路径（不要以 `/` 开头，以免部署在 `/<仓库名>/` 子路径时找不到）。
-
-**Q：新加的标签没有出现在分组里？**
-到 `js/pages-data.js` 的 `TAG_GROUPS` 中把它加入对应分组，并在 `TAG_DESC` 中补充一句简介。
-
-**Q：把文章从「技术笔记」文件夹挪到「生活随笔」文件夹，分类会变吗？**
-会。分类以所在文件夹为准，移动文件后运行一次构建（或直接 push）即可；若 Front Matter 里还留着旧的 `category`，构建会打印一条提示，但不会影响归类。
-
-**Q：为什么二级页面右侧是空的？**
-这是有意设计：文章（列表）、标签、关于、友链去掉了右侧边栏，但左栏 1/4、中栏 1/2 的宽度保持不变，右侧 1/4 留给实时地图作为「舷窗」；文章阅读页仍使用完整三栏（左分类 / 中正文 / 右章节目录）。
-
-**Q：能不能不用 Python，直接用 Node 构建？**
-当前构建脚本只依赖 Python 与 `Markdown` 库；GitHub Actions 的 `ubuntu-latest` 镜像自带 Python。若你更习惯 Node，可把 `scripts/build_blog.py` 替换为 `marked` 等方案，保持两部分输出：索引 `js/generated/articles.js`（`id/title/date/category/tags/excerpt/read/icon/featured/rev`）与单篇正文 `js/generated/articles/<id>.js`（`ARTICLE_BODY = { id, html, toc }`）。
-
----
-
-## 八、说明
-
-- 字体（Cinzel / Rajdhani / Noto Serif SC 子集）与 Three.js 均已本地化到 `assets/`、`vendor/`，离线可用。
-- 本项目为《刀剑神域》主题的个人向同人博客首页，「刀剑神域 / Sword Art Online」相关名称与设定归原作者与版权方所有。
+文章 id 默认取文件名（不含 `.md`，与所在分类文件夹无关），所以 `content/posts/技术笔记/markdown-test.md` 的阅读地址是 `#/articles/markdown-test`。支持直接分享 / 刷新该地址（会先经过 LINK START 开场，再打开对应文章）。Art Online」相关名称与设定归原作者与版权方所有。

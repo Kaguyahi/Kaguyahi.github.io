@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TAU, clamp, mulberry32 } from './utils.js';
+import { TAU, clamp, mulberry32, mergeGeometries } from './utils.js';
 
 // ============================================================
 //  Realistic procedural vegetation

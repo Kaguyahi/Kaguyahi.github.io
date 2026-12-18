@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { TAU, clamp, mulberry32 } from './utils.js';
+import { TAU, clamp } from './utils.js';
 
 // ============================================================
 //  Sculpt / cloth / armor geometry kit for the hero model
@@ -145,7 +145,7 @@ export const TORSO_RINGS = [
 ];
 const TORSO_ASC = [...TORSO_RINGS].sort((a, b) => a[0] - b[0]);
 
-export function torsoRad(y) {
+function torsoRad(y) {
   const yy = clamp(y, 0, 0.56);
   for (let i = 0; i < TORSO_ASC.length - 1; i++) {
     const a = TORSO_ASC[i], b = TORSO_ASC[i + 1];
@@ -333,5 +333,3 @@ export function hairLockGeo(points, {
   return g;
 }
 
-// Small deterministic helper
-export function rngFrom(seed) { return mulberry32(seed); }

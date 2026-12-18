@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import {
-  TAU, clamp, mulberry32, addMesh, box, cyl, cone, sphere, torus, grp, beam, mergeStatic,
+  TAU, mulberry32, addMesh, box, torus, grp, mergeStatic,
 } from './utils.js';
 import { terrainHeight } from './environment.js';
-import { WORLD, MODULES } from './config.js';
+import {
+  MODULES,
+} from './config.js';
 import { lampPost, glowSprite } from './buildings/kit.js';
 import { buildSakuraGrove, buildForestVegetation, buildGardenFlora } from './vegetation.js';
 

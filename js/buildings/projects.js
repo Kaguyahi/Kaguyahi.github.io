@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import {
-  TAU, addMesh, box, cyl, cone, sphere, torus, grp, beam, archMesh, addWindow, gableRoof, coneRoof,
+  TAU, addMesh, box, cyl, cone, grp, archMesh, addWindow, gableRoof,
 } from '../utils.js';
-import { glowSprite, banner, woodDoor, lampPost, barrel, crate } from './kit.js';
-
+import {
+  glowSprite, banner, barrel, crate,
+} from './kit.js';
 // 标签（原项目）——「锻造工坊」：炉火、铁砧上的热剑与旋转砂轮
 export function buildProjects(M, tex, mod, ctx) {
   const g = new THREE.Group();

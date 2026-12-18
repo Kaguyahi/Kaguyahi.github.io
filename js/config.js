@@ -60,7 +60,3 @@ export const WORLD = {
   startX: -1.6,
   startZ: 4.4,
 };
-
-export function moduleById(id) {
-  return MODULES.find((m) => m.id === id);
-}

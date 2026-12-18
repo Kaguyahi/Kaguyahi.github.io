@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import {
-  TAU, addMesh, box, cyl, cone, sphere, torus, grp, addWindow, gableRoof, coneRoof, mulberry32,
+  TAU, addMesh, box, cyl, cone, grp, addWindow, gableRoof, coneRoof, mulberry32,
 } from '../utils.js';
-import { glowSprite, banner, woodDoor, lampPost, pottedBush, barrel } from './kit.js';
+import {
+  glowSprite, woodDoor, pottedBush, barrel,
+} from './kit.js';
 import { getVegetationAssets, makeIvyCards } from '../vegetation.js';
 
 // 关于 ——「旅人之家」：都铎式小屋 + 缓缓转动的风车

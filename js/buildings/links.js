@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  TAU, addMesh, box, cyl, cone, sphere, torus, plane, grp,
+  TAU, addMesh, box, torus, grp,
 } from '../utils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { glowSprite, banner, brazier } from './kit.js';

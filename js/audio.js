@@ -3,8 +3,6 @@ export class Sfx {
   constructor() {
     this.ctx = null;
     this.master = null;
-    this.muted = false;
-    this.ambientStarted = false;
   }
 
   init() {
@@ -14,7 +12,7 @@ export class Sfx {
       if (!AC) return;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.55;
+      this.master.gain.value = 0.55;
       this.master.connect(this.ctx.destination);
     } catch (e) { /* audio unavailable */ }
   }
@@ -23,13 +21,8 @@ export class Sfx {
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
   }
 
-  setMuted(m) {
-    this.muted = m;
-    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.55, this.ctx.currentTime, 0.05);
-  }
-
   _tone({ freq = 440, endFreq = null, dur = 0.15, type = 'sine', gain = 0.08, delay = 0, attack = 0.008 }) {
-    if (!this.ctx || this.muted) return;
+    if (!this.ctx) return;
     try {
       const t0 = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
@@ -46,7 +39,7 @@ export class Sfx {
   }
 
   _noise({ dur = 0.2, gain = 0.05, freq = 900, q = 0.8, delay = 0, sweepTo = null }) {
-    if (!this.ctx || this.muted) return;
+    if (!this.ctx) return;
     try {
       const t0 = this.ctx.currentTime + delay;
       const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
@@ -108,40 +101,5 @@ export class Sfx {
   arrive() {
     this._tone({ freq: 1046.5, dur: 0.35, type: 'sine', gain: 0.045 });
     this._tone({ freq: 1318.5, dur: 0.45, type: 'sine', gain: 0.04, delay: 0.08 });
-  }
-
-  startAmbient() {
-    if (!this.ctx || this.ambientStarted) return;
-    this.ambientStarted = true;
-    try {
-      const len = Math.floor(this.ctx.sampleRate * 4);
-      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < len; i++) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.02 * white) / 1.02;
-        data[i] = last * 3.2;
-      }
-      const src = this.ctx.createBufferSource();
-      src.buffer = buf; src.loop = true;
-      const flt = this.ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
-      const g = this.ctx.createGain(); g.gain.value = 0.11;
-      const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.08;
-      const lfoGain = this.ctx.createGain(); lfoGain.gain.value = 0.045;
-      lfo.connect(lfoGain); lfoGain.connect(g.gain);
-      src.connect(flt); flt.connect(g); g.connect(this.master);
-      src.start(); lfo.start();
-      // very soft warm pad
-      for (const [f, gain] of [[130.8, 0.014], [196, 0.011], [329.6, 0.007]]) {
-        const o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-        const og = this.ctx.createGain(); og.gain.value = gain;
-        const ol = this.ctx.createOscillator(); ol.frequency.value = 0.05 + Math.random() * 0.05;
-        const olg = this.ctx.createGain(); olg.gain.value = gain * 0.5;
-        ol.connect(olg); olg.connect(og.gain);
-        o.connect(og); og.connect(this.master);
-        o.start(); ol.start();
-      }
-    } catch (e) { /* ignore */ }
   }
 }

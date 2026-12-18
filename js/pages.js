@@ -1,15 +1,12 @@
 import {
-  PAGE_META, ARTICLE_CATEGORIES, ARTICLES, ABOUT, TAG_GROUPS, TAG_DESC,
-  FRIEND_GROUPS, FRIENDS, FRIEND_APPLY,
-  getCategoryMeta, getTagMeta, getAllTags, formatDateCN,
-  loadArticleBody, peekArticleBody,
+  PAGE_META, ARTICLE_CATEGORIES, ARTICLES, ABOUT, TAG_GROUPS, FRIEND_GROUPS, FRIENDS, FRIEND_APPLY, getCategoryMeta, getTagMeta, getAllTags, formatDateCN, loadArticleBody, peekArticleBody,
 } from './pages-data.js';
 import { icon } from './ui.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad2 = (n) => String(n).padStart(2, '0');
 
-export const PAGE_IDS = Object.keys(PAGE_META);
+const PAGE_IDS = Object.keys(PAGE_META);
 
 // 路由解析：
 //   "" / "#/" / "#/home"        -> "home"

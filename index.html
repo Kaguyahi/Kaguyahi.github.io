@@ -99,7 +99,7 @@
             <button class="icon-btn" id="btnZoomOut" title="拉远视角 (-)" aria-label="拉远视角"></button>
             <button class="icon-btn" id="btnResetView" title="重置视角 (R)" aria-label="重置视角"></button>
             <span class="map-side-sep" aria-hidden="true"></span>
-            <button class="icon-btn" id="btnSound" title="音效开关" aria-label="音效开关"></button>
+            <button class="icon-btn" id="btnPlaylist" title="播放歌单" aria-label="播放歌单"></button>
             <button class="icon-btn" id="btnFull" title="全屏" aria-label="全屏"></button>
           </div>
         </div>
@@ -292,8 +292,33 @@
             </div>
             <div class="menu-grid" id="menuGrid"></div>
             <div class="playlist-panel hidden" id="playlistPanel">
-              <div class="playlist-body">
-                <iframe id="playlistFrame" title="网易云音乐播放器" frameBorder="no" height="450" data-src="//music.163.com/outchain/player?type=0&id=18575013502&auto=0&height=450"></iframe>
+              <div class="pl-card">
+                <div class="pl-now">
+                  <div class="pl-cover" id="plCover">
+                    <img id="plCoverImg" alt="歌单封面" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                    <span class="pl-cover-fallback" aria-hidden="true"></span>
+                  </div>
+                  <div class="pl-info">
+                    <div class="pl-kicker"><span class="pl-dot"></span>NETEASE PLAYLIST · 网易云歌单</div>
+                    <h4 id="plNowTitle">破军歌姬</h4>
+                    <p id="plNowArtist">点击播放，开始旅途</p>
+                    <div class="pl-progress">
+                      <span id="plCur">0:00</span>
+                      <div class="pl-bar" id="plBar" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="点击跳转进度"><i id="plBarFill"></i></div>
+                      <span id="plDur">0:00</span>
+                    </div>
+                    <div class="pl-controls">
+                      <button type="button" class="pl-btn" id="plPrev" title="上一首" aria-label="上一首"></button>
+                      <button type="button" class="pl-btn pl-main-btn" id="plToggle" title="播放歌单" aria-label="播放歌单"></button>
+                      <button type="button" class="pl-btn" id="plNext" title="下一首" aria-label="下一首"></button>
+                      <span class="pl-status" id="plNowStatus">已暂停</span>
+                      <a class="pl-source" id="plSource" href="https://music.163.com/#/playlist?id=18575013502" target="_blank" rel="noopener noreferrer">查看原歌单 ↗</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="pl-list-head"><span>歌单曲目</span><em id="plCount">TRACKLIST</em></div>
+                <ul class="pl-tracks" id="plTracks"></ul>
+                <p class="pl-note">点击任意曲目或播放键开始；按右上角 HUD 的歌单按钮可随时暂停，再次开启会从暂停位置继续播放。</p>
               </div>
             </div>
             <div class="settings-panel hidden" id="settingsPanel">
