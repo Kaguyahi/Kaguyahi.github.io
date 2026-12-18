@@ -737,7 +737,7 @@ html[data-theme="light"] .pl-cover {
 html[data-theme="light"] .pl-main-btn.is-playing { color: #ffffff; background: var(--cyan); }
 html[data-theme="light"] .pl-btn:hover { color: #0b1a28; background: rgba(11, 120, 152, 0.14); }
 html[data-theme="light"] .pl-bar { background: rgba(18, 70, 100, 0.14); }
-html[data-theme="light"] .pl-source { color: var(--cyan); }
+html[data-theme="light"] .pl-vol-bar { background: linear-gradient(90deg, var(--cyan) 0 var(--vol), rgba(18, 70, 100, 0.14) var(--vol) 100%); }
 html[data-theme="light"] .pl-list-head { border-top-color: rgba(18, 70, 100, 0.13); }
 html[data-theme="light"] .pl-track {
   background: rgba(255, 255, 255, 0.52);

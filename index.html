@@ -299,9 +299,8 @@
                     <span class="pl-cover-fallback" aria-hidden="true"></span>
                   </div>
                   <div class="pl-info">
-                    <div class="pl-kicker"><span class="pl-dot"></span>NETEASE PLAYLIST · 网易云歌单</div>
-                    <h4 id="plNowTitle">破军歌姬</h4>
-                    <p id="plNowArtist">点击播放，开始旅途</p>
+                    <h4 id="plNowTitle">点击播放</h4>
+                    <p id="plNowArtist">开始旅途</p>
                     <div class="pl-progress">
                       <span id="plCur">0:00</span>
                       <div class="pl-bar" id="plBar" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="点击跳转进度"><i id="plBarFill"></i></div>
@@ -312,7 +311,11 @@
                       <button type="button" class="pl-btn pl-main-btn" id="plToggle" title="播放歌单" aria-label="播放歌单"></button>
                       <button type="button" class="pl-btn" id="plNext" title="下一首" aria-label="下一首"></button>
                       <span class="pl-status" id="plNowStatus">已暂停</span>
-                      <a class="pl-source" id="plSource" href="https://music.163.com/#/playlist?id=18575013502" target="_blank" rel="noopener noreferrer">查看原歌单 ↗</a>
+                      <div class="pl-volume">
+                        <span class="pl-vol-label">音量</span>
+                        <input type="range" class="pl-vol-bar" id="plVolBar" min="0" max="100" step="1" value="85" aria-label="音量" aria-valuetext="85%" />
+                        <span class="pl-vol-val" id="plVolVal">85%</span>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -179,7 +179,7 @@ console.log('hello, aincrad');
 
 > 当前站点仓库为 `Kaguyahi/Kaguyahi.github.io`（用户站点仓库），因此直接发布在根域名 <https://kaguyahi.github.io/>，而不是 `/<仓库名>/` 子路径。
 
-### 1. 推送到 GitHub
+### 推送到 GitHub
 
 ```bash
 git init
@@ -190,7 +190,7 @@ git remote add origin https://github.com/<你的用户名>/<你的用户名>.git
 git push -u origin main
 ```
 
-### 2. 开启 GitHub Pages
+### 开启 GitHub Pages
 
 打开仓库 **Settings → Pages → Build and deployment**：
 
@@ -218,7 +218,7 @@ git push -u origin main
 
 ## 五、站点配置
 
-### 1. 传送门链接：`js/config.js`
+### 传送门链接：`js/config.js`
 
 ```js
 export const LINKS = {
@@ -235,21 +235,24 @@ export const LINKS = {
 - `https://...`：改成完整网址即跳转到外部链接
 - `''`：留空时交互会提示「传送门尚未配置链接」
 
-### 2. 页面静态内容：`js/pages-data.js`
+### 页面静态内容：`js/pages-data.js`
 
 - `ARTICLE_CATEGORIES`：文章分类（需与 `scripts/build_blog.py` 中的 `CATEGORIES` 保持一致）
 - `TAG_GROUPS` / `TAG_DESC`：标签分组与简介
 - `ABOUT`：关于页的个人档案、技能、历程、联系方式
 - `FRIEND_GROUPS` / `FRIENDS` / `FRIEND_APPLY`：友链数据与申请说明（把 `url: '#'` 换成真实地址后，「访问」按钮即可跳转；可选 `avatar` 字段填写头像图片地址，如 `https://...` 或本地 `assets/images/...`，不填或加载失败时回退为 `glyph` 图标）
 
-### 3. 歌单：`js/playlist-data.js`
+### 歌单：`js/playlist-data.js`
 
 - 主菜单「歌单」与 HUD 歌单按钮共用页面内 `<audio>` 播放器：按钮开启时播放 / 从暂停位置继续，关闭时暂停；支持上一首、下一首、点击曲目与点击进度条跳转。
-- `PLAYLIST.tracks` 的每一项包含网易云单曲 `id`、`title`、`artist`、`duration`（秒）；音频在首次播放时通过 `https://music.163.com/song/media/outer/url?id=<id>.mp3` 实时加载，不在仓库中保存音频文件。
-- 更换歌单时修改 `js/playlist-data.js` 中的 `id`、`name`、`cover`、`url` 与 `tracks` 列表即可。
+- `PLAYLIST.tracks` 的每一项包含 `title`、`artist`、`duration`（秒）以及音频来源字段（二选一即可）：
+  - `url`：自定义音频地址，支持 `https://...` 直链或仓库内相对路径（如 `audio/song.mp3`）；
+  - `id`：网易云单曲 `id`，播放时通过 `https://music.163.com/song/media/outer/url?id=<id>.mp3` 实时加载。
+- 播放器优先使用 `url`，未提供时按网易云 `id` 加载；自定义外链需允许浏览器直接访问并支持 Range 请求，建议使用 HTTPS。音频文件不在仓库中保存（或自行放入 `audio/` 并控制仓库体积）。
+- 更换歌单时修改 `js/playlist-data.js` 中的 `cover` 与 `tracks` 列表即可；面板不再提供原网易云歌单跳转入口与歌单标题栏。
 - 环境背景音已移除，仅保留点击、悬停、传送、载入、抵达等交互音效。
 
-### 4. 站内路由
+### 站内路由
 
 | 地址 | 页面 |
 | --- | --- |

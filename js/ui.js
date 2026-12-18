@@ -329,7 +329,7 @@ export class GameUI {
     if (isPlaylist) {
       const h3 = head.querySelector('h3');
       h3.innerHTML = '歌单 <small>NOW PLAYING</small>';
-      head.querySelector('span').textContent = '网易云歌单 · 页面内播放';
+      head.querySelector('span').textContent = '页面内歌单 · 多来源播放';
     } else if (isSettings) {
       const h3 = head.querySelector('h3');
       h3.innerHTML = '系统设置 <small>SETTINGS</small>';

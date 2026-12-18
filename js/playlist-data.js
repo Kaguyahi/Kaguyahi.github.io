@@ -1,14 +1,13 @@
 // ============================================================
-//  页面内歌单数据（来源：网易云音乐歌单）
-//  · 只保存曲目 ID 与展示信息，音频通过网易云外链在播放时实时加载
-//  · 如需更换歌单：修改下方 id / name / cover / url 以及 tracks 数组
-//    （tracks[].id 为网易云单曲 id，duration 单位为秒，仅用于初始列表展示）
+//  页面内歌单数据
+//  · 曲目支持两种音频来源，二选一即可：
+//    1) url：自定义音频地址（https://... 直链或解析接口）
+//    2) id ：网易云单曲 id，播放时通过网易云外链实时加载
+//  · duration 单位为秒，仅用于初始列表展示，播放后以音频真实时长为准
+//  · 如需更换歌单：修改下方 cover 与 tracks 列表
 // ============================================================
 export const PLAYLIST = {
-  "id": 18575013502,
-  "name": "破军歌姬",
   "cover": "https://p1.music.126.net/GAWrn9pGl2mXSgSddbzxPg==/109951174472062229.jpg",
-  "url": "https://music.163.com/#/playlist?id=18575013502",
   "tracks": [
     {
       "id": 509313518,
@@ -47,10 +46,10 @@ export const PLAYLIST = {
       "duration": 258
     },
     {
-      "id": 5238992,
-      "title": "偏爱",
-      "artist": "张芸京",
-      "duration": 213
+      "title": "Resolution",
+      "artist": "戸松遥",
+      "duration": 290,
+      "url": "https://api.injahow.cn/meting/?type=url&id=1396035400"
     },
     {
       "id": 1350160463,

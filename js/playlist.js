@@ -5,10 +5,18 @@ import { PLAYLIST } from './playlist-data.js';
 //  页面内歌单播放器
 //  · HUD 的歌单按钮与歌单页共用同一个 <audio>，可真正暂停并从原位置继续
 //  · 音频仅在第一次点击播放时加载；换曲 / 播完自动切到下一首
+//  · 曲目优先使用自定义 url，未提供时按网易云单曲 id 加载
 //  · 某首音轨不可用或加载超时会自动跳过；全部不可用时提示并停止
 // ============================================================
-const OUTER_URL = (id) => `https://music.163.com/song/media/outer/url?id=${id}.mp3`;
+const OUTER_URL = (id) => `https://music.163.com/song/media/outer/url?id=${encodeURIComponent(id)}.mp3`;
 const LOAD_TIMEOUT_MS = 12000;
+
+function trackSrc(track) {
+  const custom = typeof track.url === 'string' ? track.url.trim() : '';
+  if (custom) return custom;
+  const id = track.id == null ? '' : String(track.id).trim();
+  return id ? OUTER_URL(id) : '';
+}
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -50,7 +58,8 @@ export class PlaylistPlayer {
       fill: document.getElementById('plBarFill'),
       cover: document.getElementById('plCover'),
       coverImg: document.getElementById('plCoverImg'),
-      source: document.getElementById('plSource'),
+      volBar: document.getElementById('plVolBar'),
+      volVal: document.getElementById('plVolVal'),
       count: document.getElementById('plCount'),
     };
     this._setupPanel();
@@ -58,14 +67,14 @@ export class PlaylistPlayer {
     this._bindPanel();
     this._syncUI();
     this._updateProgress(0);
+    this._setVolume(this.audio.volume * 100);
   }
 
   _setupPanel() {
-    const { prev, next, source, count, cover, coverImg, list } = this.el;
+    const { prev, next, count, cover, coverImg, list } = this.el;
     if (prev) prev.innerHTML = icon('prev');
     if (next) next.innerHTML = icon('next');
     if (count) count.textContent = `TRACKLIST · ${this.tracks.length}`;
-    if (source && PLAYLIST.url) source.href = PLAYLIST.url;
     if (cover) {
       const fb = cover.querySelector('.pl-cover-fallback');
       if (fb) fb.innerHTML = icon('music');
@@ -137,7 +146,7 @@ export class PlaylistPlayer {
   }
 
   _bindPanel() {
-    const { toggle, prev, next, list, bar } = this.el;
+    const { toggle, prev, next, list, bar, volBar } = this.el;
     if (toggle) toggle.addEventListener('click', () => this.toggle());
     if (prev) prev.addEventListener('click', () => this.prev());
     if (next) next.addEventListener('click', () => this.next());
@@ -161,6 +170,9 @@ export class PlaylistPlayer {
         this._updateProgress();
       });
     }
+    if (volBar) {
+      volBar.addEventListener('input', () => this._setVolume(volBar.value));
+    }
   }
 
   _clearLoadTimer() {
@@ -179,6 +191,20 @@ export class PlaylistPlayer {
   }
 
   // ---------------- public controls ----------------
+  _setVolume(value) {
+    const raw = Number(value);
+    if (!Number.isFinite(raw)) return;
+    const pct = Math.round(clamp(raw, 0, 100));
+    this.audio.volume = pct / 100;
+    const { volBar, volVal } = this.el;
+    if (volBar) {
+      volBar.value = String(pct);
+      volBar.style.setProperty('--vol', `${pct}%`);
+      volBar.setAttribute('aria-valuetext', `${pct}%`);
+    }
+    if (volVal) volVal.textContent = `${pct}%`;
+  }
+
   toggle() {
     if (this.wantPlaying) this.pause();
     else this.resume();
@@ -226,9 +252,18 @@ export class PlaylistPlayer {
     this._failureGuard = false;
     const a = this.audio;
     try { a.pause(); } catch (e) { /* ignore */ }
-    a.src = OUTER_URL(this.tracks[this.index].id);
+    const src = trackSrc(this.tracks[this.index]);
+    if (src) {
+      a.src = src;
+    } else {
+      try { a.removeAttribute('src'); a.load(); } catch (e) { /* ignore */ }
+    }
     this._syncUI();
     this._updateProgress(0);
+    if (!src) {
+      queueMicrotask(() => this._onTrackError());
+      return;
+    }
     if (autoplay) {
       try { a.load(); } catch (e) { /* ignore */ }
       this._armLoadTimer();

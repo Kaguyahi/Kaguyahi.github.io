@@ -965,7 +965,13 @@ window.addEventListener('wheel', (e) => {
 window.addEventListener('keydown', (e) => {
   const code = e.code;
   // 搜索框聚焦时，键盘输入全部交给输入框，不触发角色移动与游戏快捷键
-  if (document.activeElement === document.getElementById('searchInput')) return;
+  const active = document.activeElement;
+  if (active === document.getElementById('searchInput')) return;
+  // 音量滑条聚焦时保留方向键的原生调节行为
+  if (active && active.tagName === 'INPUT' && active.type === 'range') {
+    if (code === 'Escape' && ui.menuOpen) ui.closeMenu();
+    return;
+  }
   if (state.mode === 'page') {
     if (code === 'Escape') { e.preventDefault(); closePage(); }
     return;
