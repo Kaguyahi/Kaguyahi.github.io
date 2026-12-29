@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Kaguya 的 SAO Blog</title>
+    <link>https://kaguyahi.github.io/</link>
+    <description>Kaguya 的 SAO Blog 最新文章</description>
+    <lastBuildDate>Tue, 29 Dec 2026 10:58:16 GMT</lastBuildDate>
+    <item>
+      <title>系统集成项目交付体系指导文件</title>
+      <link>https://kaguyahi.github.io/articles/integration-project-delivery-guide.html</link>
+      <guid isPermaLink="true">https://kaguyahi.github.io/articles/integration-project-delivery-guide.html</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0800</pubDate>
+      <description>一份覆盖项目启动、调研规划、到货验收、实施、初验、测评、试运行、培训、终验与运维全流程的集成项目交付指导文件。</description>
+<category>项目管理</category><category>交付体系</category>
+    </item>
+    <item>
+      <title>写博客这件事，以及为什么又从头开始</title>
+      <link>https://kaguyahi.github.io/articles/why-blog-again.html</link>
+      <guid isPermaLink="true">https://kaguyahi.github.io/articles/why-blog-again.html</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
+      <description>第三次重建自己的主页。这一次不追框架，不赶进度，只想做一扇真正让人想推开的门。</description>
+<category>随笔</category><category>建站</category>
+    </item>
+    <item>
+      <title>OWASP LLM Top 10 2026</title>
+      <link>https://kaguyahi.github.io/articles/owasp-llm-top-10-2026.html</link>
+      <guid isPermaLink="true">https://kaguyahi.github.io/articles/owasp-llm-top-10-2026.html</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 +0800</pubDate>
+      <description>2026 年 8 月，OWASP 发布《Top 10 for LLM Applications 2026》。</description>
+<category>LLM</category><category>漏洞</category><category>OWASP</category>
+    </item>
+    <item>
+      <title>等保2.0+ 全景总结：要求体系与网络安全设备/系统映射</title>
+      <link>https://kaguyahi.github.io/articles/dengbao-2-0-requirements-device-mapping.html</link>
+      <guid isPermaLink="true">https://kaguyahi.github.io/articles/dengbao-2-0-requirements-device-mapping.html</guid>
+      <pubDate>Thu, 25 Dec 2025 00:00:00 +0800</pubDate>
+      <description>梳理等保2.0标准体系、核心架构与2025–2026年新增要求，并将技术类、管理类十大控制域及五大扩展对象逐项映射到常见网络安全设备与系统。</description>
+<category>等级保护</category>
+    </item>
+    <item>
+      <title>一次完整的渗透测试流程</title>
+      <link>https://kaguyahi.github.io/articles/penetration-testing-process.html</link>
+      <guid isPermaLink="true">https://kaguyahi.github.io/articles/penetration-testing-process.html</guid>
+      <pubDate>Sun, 12 Jan 2025 00:00:00 +0800</pubDate>
+      <description>以黑盒测试为例，梳理信息收集、漏洞探测、漏洞利用、内网转发、内网横向渗透、权限维持、痕迹清除到撰写渗透测试报告的完整流程。</description>
+<category>渗透测试</category>
+    </item>
+  </channel>
+</rss>

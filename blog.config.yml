@@ -1,0 +1,45 @@
+# ==================== 博客全局与写作发布配置 ====================
+
+site:
+  # 站点名称（用于 <title>、RSS、sitemap）
+  name: Kaguya 的 SAO Blog
+  # 默认作者（文章 front-matter 里写 author 可单独覆盖）
+  author: Kaguya
+  # 博客公开访问地址（部署到 GitHub Pages 后改成你的真实地址，末尾带不带 / 均可）
+  # 例如：https://你的用户名.github.io  或  https://你的用户名.github.io/仓库名
+  # 填好后，构建脚本会自动生成 sitemap.xml 和 feed.xml（RSS 订阅源）
+  url: "https://kaguyahi.github.io"
+
+# 分类映射：key 是 posts/ 下的文件夹名
+# name 是网页左列「文章分类」卡片与文章标签上显示的中文名
+# order 控制分类卡片显示顺序（数字越小越靠前）
+# 提示：
+#   - 新建分类只需在这里加一行映射，或者直接在 posts/ 下新建文件夹（会自动识别，文件夹名即显示名）
+#   - 文件夹名以 _ 或 . 开头会被忽略（例如 posts/_drafts/ 可用来存放暂不发布的草稿）
+categories:
+  系统集成:
+    name: 系统集成
+    order: 1
+  网络安全:
+    name: 网络安全
+    order: 2
+  人工智能:
+    name: 人工智能
+    order: 3
+  生活随笔:
+    name: 生活随笔
+    order: 4
+
+# HP 条下方的经验值 / 等级规则
+exp:
+  # 每多少点经验升一级（1 个非空白字符 = 1 点经验）
+  per_level: 5000
+
+# 文章互链与图片
+posts:
+  # 每篇文章的阅读速度（字/分钟），用于计算 READ 阅读时长
+  chars_per_minute: 300
+  # 图片、附件统一输出到该目录下（按文章 slug 分文件夹存放）
+  assets_dir: assets/posts
+  # 生成的 HTML 存放目录（保持现有 URL 结构 articles/<slug>.html）
+  output_dir: articles
