@@ -39,7 +39,5 @@ exp:
 posts:
   # 每篇文章的阅读速度（字/分钟），用于计算 READ 阅读时长
   chars_per_minute: 300
-  # 图片、附件统一输出到该目录下（按文章 slug 分文件夹存放）
-  assets_dir: assets/posts
   # 生成的 HTML 存放目录（保持现有 URL 结构 articles/<slug>.html）
   output_dir: articles

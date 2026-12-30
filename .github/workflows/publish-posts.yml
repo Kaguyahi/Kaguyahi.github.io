@@ -9,15 +9,14 @@
 #   2. git add . && git commit -m "写文章" && git push
 #   几分钟后（通常十几秒到一分钟）线上博客自动更新：
 #     - Markdown 转成 HTML 文章页（articles/<slug>.html）
-#     - 自动复制文章图片并修正路径，.md 互链自动变网页链接
+#     - 正文图片直接引用 posts/ 下原图路径，.md 互链自动变网页链接
 #     - 统计全站正文总字数，更新 HP 下方经验值和 LV 等级
 #     - 自动更新首页文章列表、分类计数、标签球数据
 #     - 自动刷新静态资源 ?v= 版本号，访客打开就是最新内容（不受 Pages 10 分钟缓存影响）
 #     - 若 blog.config.yml 里填了 site.url，还会自动生成 RSS 订阅源 (feed.xml) 与 sitemap.xml
 #
-# 可选：想把构建出的 HTML 也提交回 git 分支留档（线上仍由本 Action 直接部署）：
-#   在 Settings → Secrets and variables → Actions → Variables 添加变量：
-#     COMMIT_HTML_BACK = true
+# 说明：构建产物只用于本次 Actions 部署（dist/），不会提交回仓库；
+#       仓库只保留 posts/ 原稿与站点源码。
 
 name: 发布博客 (Markdown → Pages)
 
@@ -29,7 +28,6 @@ on:
     # 注意：如果你还手动改了 README.md 等不需要重建的文件，Actions 会自动跳过，节省运行次数
     paths-ignore:
       - "README.md"
-      - "posts/README.md"
       - "**/*.txt"
   workflow_dispatch:
 
@@ -46,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write   # 仅在 COMMIT_HTML_BACK=true 时需要回写仓库
+      contents: read
       actions: read     # 允许 deploy-pages 读取本次构建上传的产物元数据
       pages: write
       id-token: write
@@ -84,19 +82,3 @@ jobs:
       - name: 7. 发布上线到 GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-      # 可选备份：把构建出的 HTML 提交回分支（使用 GITHUB_TOKEN，GitHub 会自动忽略此 push 触发的新 Action，不会死循环）
-      - name: 8. （可选）提交生成的 HTML 回分支留档
-        if: vars.COMMIT_HTML_BACK == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A articles/ js/posts-data.js archive.html bookmarks.html index.html feed.xml sitemap.xml .nojekyll
-          if [ -d assets/posts ]; then git add -A assets/posts; fi
-          if git diff --cached --quiet; then
-            echo "没有构建产物变化，无需提交。"
-          else
-            git commit -m "chore(blog): 自动构建文章 HTML 与经验数据备份 [skip ci]"
-            git pull --rebase origin "${{ github.ref_name }}"
-            git push origin "HEAD:${{ github.ref_name }}"
-          fi

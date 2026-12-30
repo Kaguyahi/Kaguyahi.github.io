@@ -21,8 +21,7 @@
 │   │   └── images/         文章配图（可与 .md 放在同级目录）
 │   ├── life/               「生活随记」分类
 │   │   └── 2026-review.md
-│   ├── _drafts/            以下划线开头的文件夹不发布，可放草稿
-│   └── README.md           写作格式说明
+│   └── _drafts/            以下划线开头的文件夹不发布，可放草稿
 ├── css/style.css           SAO 主题样式（琥珀色 token、窗口、三列网格、文章排版、3D 视图）
 ├── js/
 │   ├── posts-data.js       ★ 自动生成：分类、文章列表、全站字数与 LV 等级（勿手改）
@@ -69,13 +68,13 @@ posts/<分类>/*.md
 GitHub Actions (.github/workflows/publish-posts.yml)
         │  运行 python3 scripts/build_posts.py --dist
         ├─► articles/<slug>.html（复用 index.html 三列外壳）
-        ├─► assets/posts/<slug>/（复制并重写图片路径，.md 互链转 .html）
+        ├─► 正文图片直接引用 posts/ 下原图路径，.md 互链转 .html
         ├─► js/posts-data.js（文章列表、分类、标签、总字数、curExp / LV）
         ├─► 刷新 ?v= 缓存版本号、可选生成 feed.xml / sitemap.xml / robots.txt
         └─► 打包干净 dist/（不含 posts/ 原稿与草稿）→ deploy-pages 上线
 ```
 
-- **字数与等级**：构建时统计所有已发布文章正文的非空白字符数（1 字 = 1 经验），写入 `js/posts-data.js`。每 `5000` 经验升 1 级，从 `LV: 1` 开始（可在 `blog.config.yml` 修改 `exp.per_level`）。前端 HP 条直接读取预统计值，无需逐篇请求 HTML。
+- **字数与等级**：构建时统计所有已发布文章正文的非空白字符数（包含中英文、数字，不计空格换行；1 字 = 1 经验），写入 `js/posts-data.js`。每 `5000` 经验升 1 级，从 `LV: 1` 开始（可在 `blog.config.yml` 修改 `exp.per_level`）。前端 HP 条直接读取预统计值，打开网页立即显示，无需逐篇请求 HTML。
 - **草稿保护**：`draft: true` 或 `posts/_drafts/` 下的文章不发布、不计经验；部署时只上传 `dist/`，公网无法下载 `.md` 原稿。
 - **子路径兼容**：生成页使用 `<base>` 指向站点根，支持 `https://用户名.github.io/` 与 `https://用户名.github.io/仓库名/` 两种地址。
 
@@ -89,7 +88,10 @@ GitHub Actions (.github/workflows/publish-posts.yml)
 
 1. 在对应分类文件夹下新建 `.md` 文件，例如 `posts/tech/my-first-post.md`。
    **文件名即网址**：`my-first-post.md` → `articles/my-first-post.html`。
-2. 按下方「文章格式」写好 Front Matter 与正文；图片可放在 `.md` 同目录或 `images/` 子目录，用相对路径引用（如 `![说明](./images/demo.png)`），构建时会自动复制并改写路径。
+2. 按下方「文章格式」写好 Front Matter 与正文；图片可放在 `.md` 同目录或 `images/` 子目录，用相对路径引用（如 `![说明](./images/demo.png)`），构建时会直接引用原图路径（部署时复制进 `dist/`，不再生成 `assets/posts/` 副本）。
+   - 文件名会作为网址 slug（`my-new-post.md` → `articles/my-new-post.html`）；文件名冲突时可用 Front Matter 的 `slug` 覆盖。
+   - 不想发布某篇草稿：在文章头部写 `draft: true`，或把文件放进 `posts/_drafts/`。草稿推送到 GitHub 备份也不会出现在网页上。
+   - 分类文件夹名就是分类 id，可在 `blog.config.yml` 的 `categories` 中配置中文名与排序；也可以直接在 `posts/` 下新建文件夹作为新分类。
 3. 本地预览：
 
 ```bash
@@ -105,7 +107,6 @@ python3 -m http.server 4180                  # 打开 http://127.0.0.1:4180/
 直接删除 `posts/<分类>/` 下对应的 `.md` 文件，然后 `git add -A && git commit && git push` 即可。workflow 会自动：
 
 - 删除 `articles/<slug>.html`（只清理脚本生成过的页面，不会误删手写 HTML）；
-- 清理 `assets/posts/<slug>/` 下这篇文章的配图目录；
 - 从首页列表、分类计数、标签球、HP 经验总字数与 LV 等级、RSS / sitemap 中同步移除；
 - 若其他文章里有指向它的 `.md` 链接，会在 Actions 日志中给出 `[WARN]` 提示。
 
@@ -186,7 +187,7 @@ draft: false
 | `summary` | 否 | 一句话摘要，显示在首页文章卡与阅读页顶部；不写自动截取正文开头 |
 | `cover` | 否 | 文章封面图（首页文章列表左侧 2:1 缩略图 + 阅读页顶部原图）；写 `assets/covers/xxx.webp` 或直接写文件名（默认在 `assets/covers/` 下查找） |
 | `draft` | 否 | `true` 则不发布（不上首页、不计经验、不传公网） |
-| `slug` | 否 | 自定义网址文件名（默认取文件主名），用于避免不同分类下同名文件冲突 |
+| `slug` | 否 | 自定义网址文件名（默认取文件主名；仅限英文、数字、`-`、`_`，全站不能重复），用于避免不同分类下同名文件冲突 |
 | `author` | 否 | 作者名，默认取 `blog.config.yml` 的 `site.author` |
 | `category` | 否 | 手动覆盖分类显示名（仍归属所在文件夹的分类） |
 
@@ -197,9 +198,9 @@ draft: false
 - **`blog.config.yml` → `site.url`**：填写站点真实地址（如 `https://kaguya.github.io/sao-blog`）后，会自动生成 `sitemap.xml`、`feed.xml`（RSS）与 `robots.txt`。
 - **`js/data.js`**：手动维护友链 `friends`、网站收藏 `bookmarks`、歌单 `playlistConfig`，构建脚本不会覆盖。
 - **文章封面**：把封面图放进 `assets/covers/`（支持 png / jpg / jpeg / webp），在文章 Front Matter 里写 `cover: assets/covers/xxx.webp`。构建时会自动为 `assets/covers/` 下所有图片生成 2:1、30KB 以下的 WebP 缩略图到 `assets/covers/thumbs/`：首页文章列表使用缩略图，阅读页顶部使用原图。
-- **字体子集化**：全量字体备份在 `assets/fonts/full/`（仅存档，CSS 不引用、不上传到 Pages）；网页实际加载的是 `assets/fonts/ChillRoundF-{Regular,Bold}.woff2` 子集。每次构建会自动扫描全站页面、脚本、配置与 Markdown 的用字（外加可打印 ASCII 与常用符号），字符集变化时才重新生成子集，并自动给 CSS 里的字体地址追加内容哈希 `?v=`；想单独手动执行可运行 `python3 scripts/subset_fonts.py`（`--check` 只检查、`--force` 强制重生成）。
+- **字体子集化**：全量字体备份在 `assets/fonts/full/`（仅存档，CSS 不引用、不上传到 Pages）；网页实际加载的是 `assets/fonts/ChillRoundF-{Regular,Bold}.woff2` 子集。每次构建会自动扫描全站页面、脚本、配置与 Markdown 的用字（外加可打印 ASCII 与常用符号），字符集变化时才重新生成子集，并自动给 CSS 里的字体地址追加内容哈希 `?v=`；想单独手动执行可运行 `python3 scripts/subset_fonts.py`（`--check` 只检查、`--force` 强制重生成）。生成物均已加入 `.gitignore`，仅构建时进入 `dist/`，不提交仓库。
 - **`js/profile.js`**：修改 `PROFILE` 可更换人物名与立绘（`assets/profile/kaguya.webp`）；`PROFILE_SLOTS` 配置两侧 10 个插槽按钮，支持 `href` 站内/站外跳转，设 `empty: true` 则为空置占位。
-- **GitHub Pages 首次设置**：仓库 **Settings → Pages → Build and deployment → Source** 选择 **`GitHub Actions`**（不要选 `Deploy from a branch`，否则 Actions 生成的新页面不会上线）。可选：在 **Settings → Secrets and variables → Actions → Variables** 添加 `COMMIT_HTML_BACK = true`，让构建产物同时提交回分支备份。
+- **GitHub Pages 首次设置**：仓库 **Settings → Pages → Build and deployment → Source** 选择 **`GitHub Actions`**（不要选 `Deploy from a branch`，否则 Actions 生成的新页面不会上线）。构建产物只在 Actions 中生成并部署，不会提交回仓库。
 
 ---
 

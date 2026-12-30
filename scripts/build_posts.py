@@ -78,6 +78,7 @@ class BuildContext:
     posts: list[Post] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     infos: list[str] = field(default_factory=list)
+    public_files: set[Path] = field(default_factory=set)
 
     def warn(self, msg: str) -> None:
         self.warnings.append(msg)
@@ -201,10 +202,7 @@ def rewrite_md_links(md_text: str, post: Post, by_source: dict[Path, Post], ctx:
 
 
 def copy_local_images(html_str: str, post: Post, ctx: BuildContext, cfg: dict, dry_run: bool = False) -> str:
-    """把正文里的本地图片复制到 assets/posts/<slug>/，并把 src 改为基于站点根的路径。"""
-    assets_root_rel = cfg.get("posts", {}).get("assets_dir", "assets/posts")
-    dest_dir = ROOT / assets_root_rel / post.slug
-    used_names: set[str] = set()
+    """把正文里的本地图片改写为站点根相对路径，直接引用原文章目录下的图片，不再复制副本。"""
 
     def repl(m: re.Match) -> str:
         before_attrs, src_raw, after_attrs = m.group(1), m.group(2), m.group(3)
@@ -213,37 +211,18 @@ def copy_local_images(html_str: str, post: Post, ctx: BuildContext, cfg: dict, d
             return m.group(0)
 
         rel_part = urllib.parse.unquote(src.split("#")[0].split("?")[0])
-        # 兼容以 / 开头的写法：视为相对于项目根目录
-        if rel_part.startswith("/"):
-            src_file = (ROOT / rel_part.lstrip("/")).resolve()
-        else:
-            src_file = (post.source.parent / rel_part).resolve()
-
+        src_file = ((ROOT / rel_part.lstrip("/")) if rel_part.startswith("/") else (post.source.parent / rel_part)).resolve()
         if not src_file.is_file():
             ctx.warn(f"{post.rel_source}: 图片文件不存在：{src}（解析为 {src_file}）")
             return m.group(0)
-
-        base_name = src_file.name
-        stem, ext = os.path.splitext(base_name)
-        candidate = base_name
-        n = 2
-        while candidate.lower() in used_names and (dest_dir / candidate).resolve() != src_file:
-            # 同名但来源不同文件时自动加序号
-            if (dest_dir / candidate).is_file() and (dest_dir / candidate).read_bytes() == src_file.read_bytes():
-                break
-            candidate = f"{stem}-{n}{ext}"
-            n += 1
-        used_names.add(candidate.lower())
-
-        dest_file = dest_dir / candidate
-        if not dry_run:
-            dest_file.parent.mkdir(parents=True, exist_ok=True)
-            if not dest_file.exists() or dest_file.read_bytes() != src_file.read_bytes():
-                shutil.copy2(src_file, dest_file)
-
-        # 站内根相对路径（配合 <base href="站点根/"> 在 articles/ 与首页软导航下都正确）
-        web_src = f"{assets_root_rel}/{urllib.parse.quote(post.slug)}/{urllib.parse.quote(candidate)}"
-        return f"<img{before_attrs}src=\"{web_src}\"{after_attrs}"
+        try:
+            rel_to_root = src_file.relative_to(ROOT.resolve()).as_posix()
+        except ValueError:
+            ctx.warn(f"{post.rel_source}: 图片不在项目目录内，无法直接引用：{src}")
+            return m.group(0)
+        ctx.public_files.add(src_file)
+        web_src = urllib.parse.quote(rel_to_root)
+        return f"<img{before_attrs} src=\"{web_src}\"{after_attrs}>"
 
     out = re.sub(r"<img([^>]*?)\ssrc=\"([^\"]+)\"([^>]*?)\/?>", repl, html_str)
 
@@ -358,7 +337,7 @@ def resolve_cover(raw: str, post: Post, ctx: BuildContext, cfg: dict, dry_run: b
     - 外链 http(s)://... 直接使用
     - assets/covers/xxx.webp（站点根相对）
     - covers/xxx.webp 或直接写文件名 xxx.webp（默认在 assets/covers/ 下查找）
-    - 相对当前 .md 文件的路径（站外图片会复制到 assets/posts/<slug>/）
+    - 相对当前 .md 文件的路径（直接引用原文件，不再复制副本）
     """
     raw = (raw or "").strip()
     if not raw:
@@ -386,18 +365,12 @@ def resolve_cover(raw: str, post: Post, ctx: BuildContext, cfg: dict, dry_run: b
     except ValueError:
         rel_to_root = None
     if rel_to_root is not None:
-        # 已在项目内（如 assets/covers/xxx.webp），直接使用站点根相对路径
+        # 已在项目内：直接使用站点根相对路径
+        ctx.public_files.add(src_file.resolve())
         return rel_to_root.as_posix()
 
-    # 项目外的图片：复制到 assets/posts/<slug>/ 再引用
-    assets_root_rel = cfg.get("posts", {}).get("assets_dir", "assets/posts")
-    dest_dir = ROOT / assets_root_rel / post.slug
-    dest_file = dest_dir / src_file.name
-    if not dry_run:
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        if not dest_file.exists() or dest_file.read_bytes() != src_file.read_bytes():
-            shutil.copy2(src_file, dest_file)
-    return f"{assets_root_rel}/{urllib.parse.quote(post.slug)}/{urllib.parse.quote(src_file.name)}"
+    ctx.warn(f"{post.rel_source}: 封面图片不在项目目录内：{raw}")
+    return ""
 
 
 COVER_DIR_REL = "assets/covers"
@@ -1004,47 +977,58 @@ def write_html_and_cleanup(published: list[Post], cfg: dict, dry_run: bool, ctx:
                 old_html.unlink()
                 ctx.infos.append(f"已移除未发布/已删除文章的旧页面: {rel_href}")
 
-    # 清理已删除/已转为草稿文章的配图目录（仅限 assets/posts/<slug>/ 下无对应已发布文章的目录）
-    if not dry_run:
-        assets_root_rel = cfg.get("posts", {}).get("assets_dir", "assets/posts")
-        assets_root = ROOT / assets_root_rel
-        live_slugs = {p.slug for p in published}
-        if assets_root.is_dir():
-            for sub in sorted(assets_root.iterdir()):
-                if sub.is_dir() and sub.name not in live_slugs:
-                    shutil.rmtree(sub)
-                    ctx.infos.append(f"已清理孤儿配图目录: {sub.relative_to(ROOT).as_posix()}")
 
 
-def refresh_cache_version(dry_run: bool) -> str:
-    """按全站主要静态资源内容哈希统一刷新所有页面/脚本里的 ?v= 版本号。
+VERSIONED_REF_RE = re.compile(r"([A-Za-z0-9_./-]+\.(?:js|css|woff2|woff|png|jpe?g|gif|svg|webp))\?v=[A-Za-z0-9_-]+")
+DYNAMIC_REF_RE = re.compile(r"([A-Za-z0-9_./-]*assets/[A-Za-z0-9_./-]+)/\$\{([^}]+)\}\?v=[A-Za-z0-9_-]+")
 
-    哈希输入：css/style.css（含子集字体内容哈希）、全部 js/*.js（归一化其中的 ?v= 避免自引用循环）、
-    vendor/three.min.js。任一文件内容变化都会得到新的 8 位版本号，
-    并统一写入 *.html、articles/*.html、js/*.js 中的 ?v=，确保浏览器不会拿到旧缓存。
-    """
-    h = hashlib.sha256()
-    css_path = ROOT / "css" / "style.css"
-    if css_path.exists():
-        # CSS 原样参与哈希：子集字体 ?v= 变化也会推动全站版本号更新
-        h.update(css_path.read_text(encoding="utf-8", errors="ignore").encode("utf-8"))
-    for p in sorted((ROOT / "js").glob("*.js")) + [ROOT / "vendor" / "three.min.js"]:
-        if p.is_file():
-            txt = re.sub(r"\?v=[A-Za-z0-9_-]+", "?v=NORM", p.read_text(encoding="utf-8", errors="ignore"))
-            h.update(txt.encode("utf-8"))
-    ver = h.hexdigest()[:8]
 
-    if not dry_run:
-        targets = list(ROOT.glob("*.html")) + sorted((ROOT / "articles").glob("*.html")) + sorted((ROOT / "js").glob("*.js"))
-        for p in targets:
-            if not p.is_file():
-                continue
-            txt = p.read_text(encoding="utf-8")
-            new_txt = re.sub(r"\?v=[A-Za-z0-9_-]+", f"?v={ver}", txt)
-            if new_txt != txt:
-                p.write_text(new_txt, encoding="utf-8")
-    return ver
+def refresh_cache_version(base: Path) -> None:
+    """按每个资源自己的内容哈希刷新 dist 内的 ?v=：内容没变的资源沿用原版本号，引用它的文件也不改写。"""
+    base = base.resolve()
+    versions: dict[Path, str] = {}
 
+    def resolve(src: Path, ref: str) -> Path | None:
+        p = ((base / ref.lstrip("/")) if src.suffix == ".html" else (src.parent / ref)).resolve()
+        return p if p.is_file() and p.is_relative_to(base) else None
+
+    def dir_hash(d: Path) -> str:
+        h = hashlib.sha256()
+        for f in sorted(x for x in d.rglob("*") if x.is_file()):
+            h.update(f.relative_to(d).as_posix().encode("utf-8"))
+            h.update(f.read_bytes())
+        return h.hexdigest()[:8]
+
+    def version(p: Path) -> str:
+        p = p.resolve()
+        if p in versions:
+            return versions[p]
+        if p.suffix not in (".js", ".css"):
+            versions[p] = hashlib.sha256(p.read_bytes()).hexdigest()[:8]
+            return versions[p]
+        versions[p] = ""  # 防循环引用
+        txt = p.read_text(encoding="utf-8")
+        def repl(m: re.Match) -> str:
+            t = resolve(p, m.group(1))
+            return f"{m.group(1)}?v={version(t)}" if t else m.group(0)
+        new = VERSIONED_REF_RE.sub(repl, txt)
+        new = DYNAMIC_REF_RE.sub(lambda m: f"{m.group(1)}/${{{m.group(2)}}}?v={dir_hash((p.parent / m.group(1)).resolve())}", new)
+        if new != txt:
+            p.write_text(new, encoding="utf-8")
+        versions[p] = hashlib.sha256(new.encode("utf-8")).hexdigest()[:8]
+        return versions[p]
+
+    for p in sorted(base.rglob("*")):
+        if p.is_file() and p.suffix in (".js", ".css"):
+            version(p)
+    for p in sorted(base.glob("*.html")) + sorted((base / "articles").glob("*.html")):
+        txt = p.read_text(encoding="utf-8")
+        def repl_html(m: re.Match) -> str:
+            t = resolve(p, m.group(1))
+            return f"{m.group(1)}?v={version(t)}" if t else m.group(0)
+        new = VERSIONED_REF_RE.sub(repl_html, txt)
+        if new != txt:
+            p.write_text(new, encoding="utf-8")
 
 def ensure_font_subsets(dry_run: bool, ctx: BuildContext) -> None:
     """按全站实际用字生成字体子集（全量字体仅备份在 assets/fonts/full/，网页只加载子集）。"""
@@ -1064,21 +1048,19 @@ def ensure_font_subsets(dry_run: bool, ctx: BuildContext) -> None:
         for f in res["fonts"]:
             ctx.infos.append(f"字体子集已生成：{f['name']} → {f['note']}")
 
-    if not dry_run:
-        update_css_font_urls()
 
 
-def update_css_font_urls() -> None:
-    """给 CSS 里的子集字体地址追加内容哈希 ?v=，避免浏览器缓存旧子集。"""
-    from subset_fonts import FONT_NAMES, SUBSET_DIR
+def update_css_font_urls(css_path: Path) -> None:
+    """给 dist 中 CSS 的子集字体地址追加内容哈希 ?v=，避免浏览器缓存旧字体。"""
+    from subset_fonts import FONT_NAMES
 
-    css_path = ROOT / "css" / "style.css"
     if not css_path.exists():
         return
+    font_dir = css_path.parent.parent / "assets" / "fonts"
     css = css_path.read_text(encoding="utf-8")
     new_css = css
     for name in FONT_NAMES:
-        p = SUBSET_DIR / name
+        p = font_dir / name
         if not p.exists():
             continue
         h = hashlib.sha256(p.read_bytes()).hexdigest()[:8]
@@ -1200,13 +1182,12 @@ def main() -> int:
     write_html_and_cleanup(published, cfg, args.check, ctx)
     ensure_font_subsets(dry_run=args.check, ctx=ctx)
     write_feed_and_sitemap(published, cfg, args.check, ctx)
-    ver = refresh_cache_version(dry_run=args.check)
 
     if args.dist and not args.check:
         build_dist_dir(ctx)
 
     print(f"\n构建完成{'（--check 演练，未写入文件）' if args.check else ''}：")
-    print(f"  静态资源缓存版本 ?v={ver}")
+    print("  静态资源版本：按文件内容哈希刷新" if args.dist and not args.check else "  静态资源版本：未生成 dist（跳过刷新）")
     print(f"  已发布文章：{stats['articleCount']} 篇")
     print(f"  全站正文总字数（非空白字符）：{stats['totalExp']} → 经验 {stats['curExp']} / {stats['expPerLevel']}，LV: {stats['level']}")
     for p in published:
@@ -1229,7 +1210,7 @@ def main() -> int:
             f"| 全站正文总字数 | **{stats['totalExp']}** 字 |",
             f"| HP 经验值 | **{stats['curExp']} / {stats['expPerLevel']}** |",
             f"| 当前等级 | **LV: {stats['level']}** |",
-            f"| 静态资源缓存版本 | `?v={ver}` |",
+            "| 静态资源缓存版本 | 按文件内容哈希刷新 |",
             "",
             "### 本次收录文章",
             "",
@@ -1313,6 +1294,21 @@ def build_dist_dir(ctx: BuildContext) -> None:
         src = ROOT / dirname
         if src.is_dir():
             shutil.copytree(src, dist / dirname, ignore=_dist_ignore)
+
+    # 文章正文直接引用原文章目录下的图片：只把被引用的文件按原相对路径复制进 dist
+    for f in sorted(ctx.public_files):
+        try:
+            rel = f.resolve().relative_to(ROOT.resolve())
+        except ValueError:
+            continue
+        dst = dist / rel
+        if dst.exists():
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, dst)
+
+    update_css_font_urls(dist / "css" / "style.css")
+    refresh_cache_version(dist)
 
     (dist / ".nojekyll").touch()
     ctx.infos.append(f"已生成发布目录 dist/（不含 posts/ 原稿与草稿，共 {sum(1 for _ in dist.rglob('*') if _.is_file())} 个文件）")

@@ -7,3 +7,16 @@ assets/fonts/.subset-state.json
 
 # 临时目录
 .shots/
+
+# 构建产物（由 GitHub Actions 或本地 build_posts.py 生成，仅 dist/ 用于部署）
+/articles/*.html
+/js/posts-data.js
+/archive.html
+/bookmarks.html
+/feed.xml
+/sitemap.xml
+/robots.txt
+/assets/posts/
+/assets/covers/thumbs/
+/assets/fonts/ChillRoundF-Regular.woff2
+/assets/fonts/ChillRoundF-Bold.woff2

@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /posts/
-
-Sitemap: https://kaguyahi.github.io/sitemap.xml
