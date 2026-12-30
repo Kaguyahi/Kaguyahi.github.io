@@ -118,7 +118,7 @@ export function initShellNav({ root, onHome } = {}) {
 				} else {
 					const grid = articlePage.querySelector('#site-links-grid');
 					if (grid && pageType === 'bookmarks') {
-						mods.pageContent?.renderSiteCards(grid, 'bookmarks');
+						mods.pageContent?.renderSiteCards(grid);
 					}
 				}
 			}

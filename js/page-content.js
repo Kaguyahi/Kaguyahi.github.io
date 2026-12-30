@@ -1,5 +1,5 @@
 // 友链 / 网站收藏卡片模板渲染（纯函数，无副作用，供独立页面与首页软导航共用）
-import { friends, bookmarks } from './data.js?v=5d84644b';
+import { bookmarks } from './data.js?v=5d84644b';
 import { escHtml } from './utils.js?v=5d84644b';
 
 export function siteCardHtml(item) {
@@ -98,20 +98,12 @@ function renderBookmarks(container) {
 	}
 }
 
-export function renderSiteCards(container, type) {
+export function renderSiteCards(container) {
 	if (!container) return;
-	if (type === 'bookmarks') {
-		if (bookmarks && bookmarks.length) renderBookmarks(container);
-		else {
-			container.classList.remove('links-grid');
-			container.classList.add('bookmark-groups');
-			container.innerHTML = '<p class="empty-hint">这里还没有内容，稍后再来看看吧。</p>';
-		}
-		return;
+	if (bookmarks && bookmarks.length) renderBookmarks(container);
+	else {
+		container.classList.remove('links-grid');
+		container.classList.add('bookmark-groups');
+		container.innerHTML = '<p class="empty-hint">这里还没有内容，稍后再来看看吧。</p>';
 	}
-	container.classList.remove('bookmark-groups');
-	container.classList.add('links-grid');
-	container.innerHTML = (friends && friends.length)
-		? friends.map(siteCardHtml).join('')
-		: '<p class="empty-hint">这里还没有内容，稍后再来看看吧。</p>';
 }

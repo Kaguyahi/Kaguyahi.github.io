@@ -275,7 +275,7 @@ async function initInitialPageView() {
 			try {
 				const m = await import('./page-content.js?v=5d84644b');
 				const grid = document.querySelector('#site-links-grid');
-				if (grid && grid.isConnected) m.renderSiteCards(grid, 'bookmarks');
+				if (grid && grid.isConnected) m.renderSiteCards(grid);
 			} catch {}
 		}
 	}
