@@ -33,7 +33,7 @@ categories:
 # HP 条下方的经验值 / 等级规则
 exp:
   # 每多少点经验升一级（1 个非空白字符 = 1 点经验）
-  per_level: 5000
+  per_level: 10000
 
 # 文章互链与图片
 posts:

@@ -13,8 +13,8 @@ const MAX_HP = 2300;
 const HP_FULL_HOUR = 8; // 每天早上 8 点满血
 
 // 经验规则：博客所有已发布文章正文的总字数（不含空白字符）= 总经验值，1 个字 = 1 点经验
-// 默认每 5000 点经验升一级，从 LV:1 开始；构建脚本会按 blog.config.yml 中的 exp.per_level 同步写入 expPerLevel
-const EXP_PER_LEVEL = Number(siteStats?.expPerLevel) || 5000;
+// 默认每 10000 点经验升一级，从 LV:1 开始；构建脚本会按 blog.config.yml 中的 exp.per_level 同步写入 expPerLevel
+const EXP_PER_LEVEL = Number(siteStats?.expPerLevel) || 10000;
 
 // 返回血条比例 0..1：
 //   08:00 → 1（100%），08:00–24:00 线性递减，24:00 → 0，0:00–08:00 恒为 0

@@ -37,21 +37,21 @@ windows用户列表 分析邮件用户，内网[域]邮件用户，通常就是�
 
 #### 获取当前用户密码
 
-##### Windows
+#### Windows
 
 - [mimikatz](https://github.com/gentilkiwi/mimikatz)
 - [Invoke-WCMDump](https://github.com/peewpw/Invoke-WCMDump)
 - [mimiDbg](https://github.com/giMini/mimiDbg)
 - [LaZagne](https://github.com/AlessandroZ/LaZagne)
-- [NirLauncher )](http://launcher.nirsoft.net/downloads/)
+- [NirLauncher](http://launcher.nirsoft.net/downloads/)
 - [quarkspwdump](https://github.com/quarkslab/quarkspwdump)
 
-##### Linux
+#### Linux
 
 - [mimipenguin](https://github.com/huntergregal/mimipenguin)
 - [LaZagne](https://github.com/AlessandroZ/LaZagne)
 
-##### 浏览器
+#### 浏览器
 
 - [HackBrowserData](https://github.com/moonD4rk/HackBrowserData)
 - [SharpWeb](https://github.com/djhohnstein/SharpWeb)
@@ -60,7 +60,7 @@ windows用户列表 分析邮件用户，内网[域]邮件用户，通常就是�
 - [BrowserGhost](https://github.com/QAX-A-Team/BrowserGhost/)
 - [Browser-cookie-steal(窃取浏览器cookie)](https://github.com/DeEpinGh0st/Browser-cookie-steal)
 
-##### Navicat密码
+#### Navicat密码
 
 版本：Navicat 11或12
 
@@ -70,11 +70,11 @@ windows用户列表 分析邮件用户，内网[域]邮件用户，通常就是�
 
 [https://github.com/HyperSine/how-does-navicat-encrypt-password](https://github.com/HyperSine/how-does-navicat-encrypt-password)
 
-##### xshell&xftp密码
+#### xshell&xftp密码
 
 [https://github.com/dzxs/Xdecrypt](https://github.com/dzxs/Xdecrypt)
 
-##### mRemoteNG密码
+#### mRemoteNG密码
 
 [https://github.com/kmahyyg/mremoteng-decrypt](https://github.com/kmahyyg/mremoteng-decrypt)
 

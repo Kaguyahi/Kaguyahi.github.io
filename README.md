@@ -74,7 +74,7 @@ GitHub Actions (.github/workflows/publish-posts.yml)
         └─► 打包干净 dist/（不含 posts/ 原稿与草稿）→ deploy-pages 上线
 ```
 
-- **字数与等级**：构建时统计所有已发布文章正文的非空白字符数（包含中英文、数字，不计空格换行；1 字 = 1 经验），写入 `js/posts-data.js`。每 `5000` 经验升 1 级，从 `LV: 1` 开始（可在 `blog.config.yml` 修改 `exp.per_level`）。前端 HP 条直接读取预统计值，打开网页立即显示，无需逐篇请求 HTML。
+- **字数与等级**：构建时统计所有已发布文章正文的非空白字符数（包含中英文、数字，不计空格换行；1 字 = 1 经验），写入 `js/posts-data.js`。每 `10000` 经验升 1 级，从 `LV: 1` 开始（可在 `blog.config.yml` 修改 `exp.per_level`）。前端 HP 条直接读取预统计值，打开网页立即显示，无需逐篇请求 HTML。
 - **草稿保护**：`draft: true` 或 `posts/_drafts/` 下的文章不发布、不计经验；部署时只上传 `dist/`，公网无法下载 `.md` 原稿。
 - **子路径兼容**：生成页使用 `<base>` 指向站点根，支持 `https://用户名.github.io/` 与 `https://用户名.github.io/仓库名/` 两种地址。
 
@@ -222,4 +222,4 @@ git commit -m "新增分类并更新文章"
 git push
 ```
 
-推送到 `main`（或 `master`）后，GitHub Actions 会自动构建并发布；可在仓库 **Actions** 页面查看构建日志，运行摘要（Summary）里会列出本次收录文章、总字数、`curExp / 5000` 与当前 `LV` 等级。
+推送到 `main`（或 `master`）后，GitHub Actions 会自动构建并发布；可在仓库 **Actions** 页面查看构建日志，运行摘要（Summary）里会列出本次收录文章、总字数、`curExp / 10000` 与当前 `LV` 等级。

@@ -247,7 +247,7 @@ def copy_local_images(html_str: str, post: Post, ctx: BuildContext, cfg: dict, d
             return m.group(0)
         if "target=" in post_attrs or "target=" in pre:
             return m.group(0)
-        return f'{pre}href="{url}"{post_attrs} target="_blank" rel="noopener noreferrer"'
+        return f'{pre}href="{url}"{post_attrs} target="_blank" rel="noopener noreferrer">'
 
     out = re.sub(r"(<a\s+[^>]*?)href=\"([^\"]+)\"([^>]*?)>", ext_link, out)
     return out
@@ -780,7 +780,7 @@ def build_category_list(published: list[Post]) -> list[dict]:
 
 
 def write_posts_data_module(published: list[Post], cfg: dict, dry_run: bool) -> dict:
-    per_level = int((cfg.get("exp") or {}).get("per_level", 5000)) or 5000
+    per_level = int((cfg.get("exp") or {}).get("per_level", 10000)) or 10000
     total_exp = sum(p.words for p in published)
     level = total_exp // per_level + 1
     cur_exp = total_exp % per_level

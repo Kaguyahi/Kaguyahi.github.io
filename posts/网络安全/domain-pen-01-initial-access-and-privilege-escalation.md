@@ -117,9 +117,7 @@ copy \\?\GLOBALLROOT\Device\xxxxxxxxxx\windows\ntds\ntds.dit C:\ntds.dit reg sav
 vssadmin delete shadows /for=C: /quiet   //删除卷影，隐藏痕迹
 ```
 
-[[CVE-2020-1472的分析与复现 (0range-x.github.io)](https://0range-x.github.io/2021/11/22/CVE-2020-1472/#vssadmin%E5%8D%B7%E5%BD%B1%E6%8B%B7%E8%B4%9D)](https://0range-x.github.io/2021/11/22/CVE-2020-1472/)
-
-#### dpapi解密
+[CVE-2020-1472的分析与复现 (0range-x.github.io)](https://0range-x.github.io/2021/11/22/CVE-2020-1472/)
 
 ## 权限提升
 
@@ -127,7 +125,7 @@ vssadmin delete shadows /for=C: /quiet   //删除卷影，隐藏痕迹
 
 #### bypass UAC
 
-##### 常用方法
+#### 常用方法
 
 - 使用IFileOperation COM接口
 - 使用Wusa.exe的extract选项
@@ -143,14 +141,14 @@ vssadmin delete shadows /for=C: /quiet   //删除卷影，隐藏痕迹
 - 直接提权过UAC
 - ……
 
-##### 常用工具
+#### 常用工具
 
 - [UACME](https://github.com/hfiref0x/UACME)
 - [Bypass-UAC](https://github.com/FuzzySecurity/PowerShell-Suite/tree/master/Bypass-UAC)
 - [Yamabiko](https://github.com/FuzzySecurity/PowerShell-Suite/tree/master/Bypass-UAC/Yamabiko)
 - …
 
-##### 提权
+#### 提权
 
 - windows内核漏洞提权
 
@@ -218,7 +216,7 @@ cd /home/raj/script
 whoami
 ```
 
-[Linux环境变量提权 - 先知社区)](https://xz.aliyun.com/t/2767)
+[Linux环境变量提权 - 先知社区](https://xz.aliyun.com/t/2767)
 
 #### 系统服务的错误权限配置漏洞
 
