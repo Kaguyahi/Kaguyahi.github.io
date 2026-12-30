@@ -68,7 +68,8 @@ export function initShellNav({ root, onHome } = {}) {
 		resetMiddleToHome();
 		onHome?.({
 			category: url.searchParams.get('category'),
-			tag: url.searchParams.get('tag')
+			tag: url.searchParams.get('tag'),
+			page: Number(url.searchParams.get('page')) || 1
 		});
 	}
 
@@ -263,11 +264,12 @@ export function initShellNav({ root, onHome } = {}) {
 		showHome() {
 			return navigateTo(new URL(homeUrl.href), { push: true });
 		},
-		syncHomeUrl(category, tag) {
+		syncHomeUrl(category, tag, page) {
 			if (mode !== 'home') return;
 			const url = new URL(homeUrl.href);
 			if (category) url.searchParams.set('category', category);
 			if (tag) url.searchParams.set('tag', tag);
+			if (page && page > 1) url.searchParams.set('page', String(page));
 			if (location.href !== url.href) history.replaceState(history.state, '', url.href);
 		}
 	};

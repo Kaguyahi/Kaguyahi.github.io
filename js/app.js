@@ -7,7 +7,7 @@ import { initButtonSounds } from './sound.js?v=5d84644b';
 import { initHpBar } from './hpbar.js?v=5d84644b';
 import { introEnter, watchPageChanges } from './transition.js?v=5d84644b';
 import { initDock } from './dock.js?v=5d84644b';
-import { ROOT_URL, categoryName } from './utils.js?v=5d84644b';
+import { ROOT_URL, categoryName, prefersReducedMotion } from './utils.js?v=5d84644b';
 
 const $ = (sel) => document.querySelector(sel);
 const pageKind = document.body.dataset.pageKind || (location.pathname.includes('/articles/') ? 'article' : 'home');
@@ -25,33 +25,39 @@ const pageKind = document.body.dataset.pageKind || (location.pathname.includes('
 
 const state = {
 	activeCategory: null,
-	activeTag: null
+	activeTag: null,
+	page: 1
 };
 
+const PAGE_SIZE = 6;
 let tagSphere = null;
 let nav = null;
 let cleanupInitialView = null;
 
-// 读取初始 URL 上的 ?category= / ?tag=
+// 读取初始 URL 上的 ?category= / ?tag= / ?page=
 try {
 	const params = new URLSearchParams(location.search);
 	const initialCat = params.get('category');
 	const initialTag = params.get('tag');
+	const initialPage = Number(params.get('page'));
 	if (initialCat && categories.some((c) => c.id === initialCat)) state.activeCategory = initialCat;
 	else if (initialTag) state.activeTag = initialTag;
+	if (Number.isInteger(initialPage) && initialPage > 1) state.page = initialPage;
 } catch {}
 
 /* ---------------- 筛选与文章列表 ---------------- */
-function applyFilters({ category = null, tag = null } = {}) {
+function applyFilters({ category = null, tag = null, page = 1 } = {}) {
 	state.activeCategory = category && categories.some((c) => c.id === category) ? category : null;
 	state.activeTag = state.activeCategory ? null : tag || null;
+	const nextPage = Number(page);
+	state.page = Number.isInteger(nextPage) && nextPage > 0 ? nextPage : 1;
 	tagSphere?.setActive(state.activeTag);
 	renderCategories();
 	renderArticles();
 }
 
 function syncHomeUrl() {
-	nav?.syncHomeUrl(state.activeCategory, state.activeTag);
+	nav?.syncHomeUrl(state.activeCategory, state.activeTag, state.page);
 }
 
 function renderCategories() {
@@ -82,6 +88,62 @@ function renderCategories() {
 	}
 }
 
+function ensurePager() {
+	let pager = $('#article-pagination');
+	if (pager) return pager;
+	const list = $('#article-list');
+	if (!list) return null;
+	pager = document.createElement('nav');
+	pager.id = 'article-pagination';
+	pager.className = 'article-pagination';
+	pager.setAttribute('aria-label', '文章分页');
+	pager.hidden = true;
+	list.insertAdjacentElement('afterend', pager);
+	return pager;
+}
+
+// 页码序列：页数不多时全部展示；页数较多时保留首尾与当前页前后各一页，其余折叠为省略号
+function pagerItems(current, total) {
+	if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+	const picked = [...new Set([1, total, current - 1, current, current + 1])]
+		.filter((p) => p >= 1 && p <= total)
+		.sort((a, b) => a - b);
+	const out = [];
+	let prev = 0;
+	for (const p of picked) {
+		if (p - prev > 1) out.push('ellipsis');
+		out.push(p);
+		prev = p;
+	}
+	return out;
+}
+
+function renderPagination(total, page, totalPages) {
+	const pager = ensurePager();
+	if (!pager) return;
+	if (!total || totalPages <= 1) {
+		pager.hidden = true;
+		pager.innerHTML = '';
+		return;
+	}
+	const numbers = pagerItems(page, totalPages)
+		.map((item) =>
+			item === 'ellipsis'
+				? '<span class="pager-ellipsis" aria-hidden="true">…</span>'
+				: `<button type="button" class="pager-num${item === page ? ' is-active' : ''}" data-page="${item}"${item === page ? ' aria-current="page"' : ''} aria-label="第 ${item} 页">${item}</button>`
+		)
+		.join('');
+	pager.hidden = false;
+	pager.innerHTML = `<div class="article-pager">
+		<div class="article-pager-info">第 <b>${page}</b> / ${totalPages} 页<span class="pager-dot" aria-hidden="true">·</span>共 ${total} 篇</div>
+		<div class="article-pager-controls">
+			<button type="button" class="pager-step" data-page="${page - 1}"${page <= 1 ? ' disabled' : ''}>← 上一页</button>
+			<div class="pager-numbers" aria-label="页码">${numbers}</div>
+			<button type="button" class="pager-step" data-page="${page + 1}"${page >= totalPages ? ' disabled' : ''}>下一页 →</button>
+		</div>
+	</div>`;
+}
+
 function renderArticles() {
 	const list = $('#article-list');
 	const winTitle = $('#list-window-title');
@@ -94,15 +156,20 @@ function renderArticles() {
 	if (tag) filtered = filtered.filter((a) => (a.tags ?? []).includes(tag));
 	if (winTitle) winTitle.textContent = tag ? `# ${tag}` : cat ? categoryName(cat) : '全部文章';
 
+	const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+	state.page = Math.min(Math.max(1, state.page || 1), totalPages);
+
 	list.innerHTML = '';
 	if (!filtered.length) {
 		const p = document.createElement('p');
 		p.className = 'empty-hint';
 		p.textContent = tag ? '没有包含这个标签的文章。' : '这个分类下还没有文章。';
 		list.appendChild(p);
+		renderPagination(0, 1, 1);
 		return;
 	}
-	for (const a of filtered) {
+	const start = (state.page - 1) * PAGE_SIZE;
+	for (const a of filtered.slice(start, start + PAGE_SIZE)) {
 		const link = document.createElement('a');
 		link.className = 'article-item';
 		link.href = a.href; // <base> 已指向站点根目录，相对路径自动正确解析
@@ -127,6 +194,33 @@ function renderArticles() {
 		`;
 		list.appendChild(link);
 	}
+	renderPagination(filtered.length, state.page, totalPages);
+}
+
+function resetHomeScroll() {
+	const card = $('#home-list-card');
+	if (!card) return;
+	card.scrollTop = 0;
+	card.querySelector('.window-body')?.scrollTo?.({ top: 0 });
+	if (window.innerWidth <= 860) {
+		const top = card.getBoundingClientRect().top + window.scrollY - 56;
+		window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+	}
+}
+
+function initPagination() {
+	const pager = ensurePager();
+	if (!pager) return;
+	pager.addEventListener('click', (e) => {
+		const btn = e.target.closest?.('button[data-page]');
+		if (!btn || btn.disabled || !pager.contains(btn)) return;
+		const next = Number(btn.dataset.page);
+		if (!Number.isInteger(next) || next < 1 || next === state.page) return;
+		state.page = next;
+		renderArticles();
+		syncHomeUrl();
+		resetHomeScroll();
+	});
 }
 
 /* ---------------- 关于弹窗 ---------------- */
@@ -195,6 +289,7 @@ tagSphere?.setActive(state.activeTag);
 initTagSearch();
 
 renderCategories();
+initPagination();
 // 非首页直开时 #home-list-card 初始为隐藏，不必预先构建文章列表；回到首页时由 onHome 重新渲染
 if (pageKind === 'home') renderArticles();
 const vr = initVR({ stage: $('#cards-grid'), panoCanvas: $('#pano') });
@@ -233,10 +328,13 @@ window.addEventListener(
 // 全站软导航：只替换中间列，左右两列（人物卡/分类卡/标签球）从不重建或改变
 nav = initShellNav({
 	root: ROOT_URL.href,
-	onHome: ({ category, tag }) => {
-		applyFilters({ category: category || null, tag: tag || null });
+	onHome: ({ category, tag, page }) => {
+		applyFilters({ category: category || null, tag: tag || null, page: page || 1 });
+		syncHomeUrl();
 	}
 });
+// 初始 URL 的 ?page= 可能超出范围（或与筛选条件不匹配），归一到实际页码
+if (pageKind === 'home') syncHomeUrl();
 
 initDock({ onRecenter: () => vr?.resetView() });
 
